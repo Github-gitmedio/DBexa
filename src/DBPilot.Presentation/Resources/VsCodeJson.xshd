@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SyntaxDefinition name="VsCodeJson" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+    <Color name="Property" foreground="#9CDCFE" />
+    <Color name="String" foreground="#CE9178" />
+    <Color name="Number" foreground="#B5CEA8" />
+    <Color name="Keyword" foreground="#569CD6" fontWeight="bold" />
+    <Color name="Delimiter" foreground="#D4D4D4" />
+    <Color name="Comment" foreground="#6A9955" />
+    <RuleSet>
+        <Span color="Comment" multiline="false"><Begin>//</Begin></Span>
+        <Span color="Comment" multiline="true"><Begin>/\*</Begin><End>\*/</End></Span>
+        <Rule color="Property">&quot;(?:\\.|[^&quot;\\])*&quot;(?=\s*:)</Rule>
+        <Rule color="String">&quot;(?:\\.|[^&quot;\\])*&quot;</Rule>
+        <Rule color="Number">-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+\-]?\d+)?</Rule>
+        <Keywords color="Keyword">
+            <Word>true</Word><Word>false</Word><Word>null</Word>
+        </Keywords>
+        <Rule color="Delimiter">[{}\[\],:]</Rule>
+    </RuleSet>
+</SyntaxDefinition>

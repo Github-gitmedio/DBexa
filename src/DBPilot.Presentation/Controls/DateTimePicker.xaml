@@ -1,0 +1,32 @@
+<UserControl x:Class="DBPilot.Presentation.Controls.DateTimePicker"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:behaviors="clr-namespace:DBPilot.Presentation.Behaviors">
+    <Border Background="{DynamicResource MaterialDesignChipBackground}"
+            BorderBrush="{DynamicResource GridAccentBrush}"
+            BorderThickness="1" CornerRadius="3" Padding="6,3">
+        <StackPanel Orientation="Horizontal">
+            <DatePicker x:Name="DatePart"
+                        Width="150"
+                        Style="{DynamicResource MaterialDesignDatePicker}"
+                        CalendarStyle="{DynamicResource MaterialDesignCalendarPortrait}"
+                        behaviors:PopupPlacement.Below="True"
+                        materialDesign:HintAssist.Hint="Fecha"
+                        materialDesign:TextFieldAssist.DecorationVisibility="Collapsed"
+                        Foreground="{DynamicResource MaterialDesignBody}" />
+            <materialDesign:PackIcon Kind="CalendarClockOutline" Width="16" Height="16"
+                                      Margin="4,0" VerticalAlignment="Center"
+                                      Foreground="{DynamicResource MaterialDesignBodyLight}" Opacity="0.6" />
+            <materialDesign:TimePicker x:Name="TimePart"
+                                        Width="120"
+                                        Is24Hours="True" WithSeconds="True"
+                                        Style="{DynamicResource MaterialDesignTimePicker}"
+                                        ClockStyle="{DynamicResource SmallClockStyle}"
+                                        behaviors:PopupPlacement.Below="True"
+                                        materialDesign:HintAssist.Hint="Hora"
+                                        materialDesign:TextFieldAssist.DecorationVisibility="Collapsed"
+                                        Foreground="{DynamicResource MaterialDesignBody}" />
+        </StackPanel>
+    </Border>
+</UserControl>

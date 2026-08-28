@@ -1,0 +1,66 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+        Re-points MaterialDesignThemes' legacy/compat resource keys (the ones its bundled
+        control templates actually read via DynamicResource) at the DESIGN.md palette.
+        Values are inlined rather than indirected through DesignTokens.xaml, because
+        StaticResource lookups don't reliably cross sibling dictionaries merged at the
+        Application level - DynamicResource would work too, but inlining avoids relying
+        on resolution order at all. Must be merged AFTER BundledTheme + MaterialDesign3
+        defaults in App.xaml so these definitions win the last-one-wins key lookup -
+        that's the standard MaterialDesignInXamlToolkit re-palette technique.
+    -->
+
+    <SolidColorBrush x:Key="MaterialDesignPaper" Color="#121414" />
+    <SolidColorBrush x:Key="MaterialDesignBackground" Color="#121414" />
+    <SolidColorBrush x:Key="MaterialDesignBody" Color="#D4D4D4" />
+    <SolidColorBrush x:Key="MaterialDesignBodyLight" Color="#C3C6D3" />
+    <SolidColorBrush x:Key="MaterialDesignDivider" Color="#434752" />
+    <SolidColorBrush x:Key="MaterialDesignSelection" Color="#2F5FB3" />
+    <SolidColorBrush x:Key="MaterialDesignCardBackground" Color="#1E2020" />
+    <SolidColorBrush x:Key="MaterialDesignToolBarBackground" Color="#1A1C1C" />
+    <SolidColorBrush x:Key="MaterialDesignTextBoxBorder" Color="#8D909D" />
+    <SolidColorBrush x:Key="MaterialDesignChipBackground" Color="#282A2B" />
+
+    <SolidColorBrush x:Key="PrimaryHueLightBrush" Color="#D8E2FF" />
+    <SolidColorBrush x:Key="PrimaryHueMidBrush" Color="#AEC6FF" />
+    <SolidColorBrush x:Key="PrimaryHueDarkBrush" Color="#FF214283" />
+    <SolidColorBrush x:Key="PrimaryHueLightForegroundBrush" Color="#001A42" />
+    <SolidColorBrush x:Key="PrimaryHueMidForegroundBrush" Color="#002E6B" />
+    <SolidColorBrush x:Key="PrimaryHueDarkForegroundBrush" Color="#D1DDFF" />
+
+    <SolidColorBrush x:Key="SecondaryHueLightBrush" Color="#E4E2E1" />
+    <SolidColorBrush x:Key="SecondaryHueMidBrush" Color="#C8C6C6" />
+    <SolidColorBrush x:Key="SecondaryHueDarkBrush" Color="#474747" />
+    <SolidColorBrush x:Key="SecondaryHueLightForegroundBrush" Color="#1B1C1C" />
+    <SolidColorBrush x:Key="SecondaryHueMidForegroundBrush" Color="#303030" />
+    <SolidColorBrush x:Key="SecondaryHueDarkForegroundBrush" Color="#B6B5B4" />
+
+    <!-- AvalonEdit (SQL editor / script viewer) - VS Code dark theme -->
+    <SolidColorBrush x:Key="EditorBackground" Color="#1E1E1E" />
+    <SolidColorBrush x:Key="EditorForeground" Color="#D4D4D4" />
+    <SolidColorBrush x:Key="EditorLineNumbers" Color="#858585" />
+    <SolidColorBrush x:Key="EditorSelectionBrush" Color="#264F78" />
+    <SolidColorBrush x:Key="EditorSelectionForegroundBrush" Color="#FFFFFF" />
+
+    <!-- Autocompletado SQL: contraparte de alto contraste para tema oscuro. -->
+    <SolidColorBrush x:Key="CompletionBackgroundBrush" Color="#252526" />
+    <SolidColorBrush x:Key="CompletionForegroundBrush" Color="#E6E6E6" />
+    <SolidColorBrush x:Key="CompletionBorderBrush" Color="#5A5D63" />
+    <SolidColorBrush x:Key="CompletionHoverBackgroundBrush" Color="#32363D" />
+    <SolidColorBrush x:Key="CompletionHoverForegroundBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="CompletionSelectedBackgroundBrush" Color="#214F80" />
+    <SolidColorBrush x:Key="CompletionSelectedForegroundBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="CompletionKeywordBrush" Color="#569CD6" />
+    <SolidColorBrush x:Key="CompletionTableBrush" Color="#4EC9B0" />
+    <SolidColorBrush x:Key="CompletionViewBrush" Color="#C586C0" />
+    <SolidColorBrush x:Key="CompletionFunctionBrush" Color="#DCDCAA" />
+    <SolidColorBrush x:Key="CompletionProcedureBrush" Color="#FFA000" />
+    <SolidColorBrush x:Key="CompletionColumnBrush" Color="#9CDCFE" />
+    <SolidColorBrush x:Key="CompletionSchemaBrush" Color="#7EC8E3" />
+    <SolidColorBrush x:Key="CompletionDataTypeBrush" Color="#4FC1FF" />
+    <SolidColorBrush x:Key="CompletionSnippetBrush" Color="#C586C0" />
+    <SolidColorBrush x:Key="CompletionAliasBrush" Color="#D19A66" />
+
+</ResourceDictionary>

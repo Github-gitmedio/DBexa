@@ -1,0 +1,91 @@
+{
+  "databaseEngine": "PostgreSQL",
+  "dataTypes": [
+    { "name": "smallint", "category": "Numeric", "aliases": ["int2"], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Small-range signed integer", "example": "smallint", "minVersion": "8.0" },
+    { "name": "integer", "category": "Numeric", "aliases": ["int", "int4"], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Typical choice for signed integers", "example": "integer", "minVersion": "8.0" },
+    { "name": "bigint", "category": "Numeric", "aliases": ["int8"], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Large-range signed integer", "example": "bigint", "minVersion": "8.0" },
+    { "name": "decimal", "category": "Numeric", "aliases": ["numeric"], "supportsLength": false, "supportsPrecision": true, "supportsScale": true, "supportsArray": true, "description": "User-specified exact precision numeric", "example": "decimal(10,2)", "minVersion": "8.0" },
+    { "name": "numeric", "category": "Numeric", "aliases": ["decimal"], "supportsLength": false, "supportsPrecision": true, "supportsScale": true, "supportsArray": true, "description": "User-specified exact precision numeric", "example": "numeric(10,2)", "minVersion": "8.0" },
+    { "name": "real", "category": "Numeric", "aliases": ["float4"], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Single precision floating-point (6 decimal digits)", "example": "real", "minVersion": "8.0" },
+    { "name": "double precision", "category": "Numeric", "aliases": ["float8"], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Double precision floating-point (15 decimal digits)", "example": "double precision", "minVersion": "8.0" },
+    { "name": "serial", "category": "Numeric", "aliases": ["serial4"], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Auto-incrementing 4-byte integer", "example": "serial", "minVersion": "8.0" },
+    { "name": "bigserial", "category": "Numeric", "aliases": ["serial8"], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Auto-incrementing 8-byte integer", "example": "bigserial", "minVersion": "8.0" },
+    { "name": "smallserial", "category": "Numeric", "aliases": ["serial2"], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Auto-incrementing 2-byte integer", "example": "smallserial", "minVersion": "9.2" },
+
+    { "name": "char", "category": "Text", "aliases": ["character"], "supportsLength": true, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Fixed-length, blank-padded character string", "example": "char(10)", "minVersion": "8.0" },
+    { "name": "varchar", "category": "Text", "aliases": ["character varying"], "supportsLength": true, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Variable-length character string with a length limit", "example": "varchar(255)", "minVersion": "8.0" },
+    { "name": "text", "category": "Text", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Variable, unlimited length character string", "example": "text", "minVersion": "8.0" },
+
+    { "name": "date", "category": "DateTime", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Calendar date (year, month, day)", "example": "date", "minVersion": "8.0" },
+    { "name": "time", "category": "DateTime", "aliases": ["time without time zone"], "supportsLength": false, "supportsPrecision": true, "supportsScale": false, "supportsArray": true, "description": "Time of day, no time zone", "example": "time(3)", "minVersion": "8.0" },
+    { "name": "timetz", "category": "DateTime", "aliases": ["time with time zone"], "supportsLength": false, "supportsPrecision": true, "supportsScale": false, "supportsArray": true, "description": "Time of day, with time zone", "example": "timetz", "minVersion": "8.0" },
+    { "name": "timestamp", "category": "DateTime", "aliases": ["timestamp without time zone"], "supportsLength": false, "supportsPrecision": true, "supportsScale": false, "supportsArray": true, "description": "Date and time, no time zone", "example": "timestamp(3)", "minVersion": "8.0" },
+    { "name": "timestamptz", "category": "DateTime", "aliases": ["timestamp with time zone"], "supportsLength": false, "supportsPrecision": true, "supportsScale": false, "supportsArray": true, "description": "Date and time, with time zone", "example": "timestamptz", "minVersion": "8.0" },
+    { "name": "interval", "category": "DateTime", "aliases": [], "supportsLength": false, "supportsPrecision": true, "supportsScale": false, "supportsArray": true, "description": "Time span", "example": "interval", "minVersion": "8.0" },
+
+    { "name": "boolean", "category": "Boolean", "aliases": ["bool"], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Logical boolean (true/false)", "example": "boolean", "minVersion": "8.0" },
+
+    { "name": "money", "category": "Monetary", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Currency amount", "example": "money", "minVersion": "8.0" },
+
+    { "name": "bytea", "category": "Binary", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Variable-length binary string", "example": "bytea", "minVersion": "8.0" },
+
+    { "name": "uuid", "category": "UUID", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Universally unique identifier", "example": "uuid", "minVersion": "8.3" },
+
+    { "name": "json", "category": "JSON", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Textual JSON data", "example": "json", "minVersion": "9.2" },
+    { "name": "jsonb", "category": "JSON", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Binary JSON data, decomposed", "example": "jsonb", "minVersion": "9.4" },
+
+    { "name": "xml", "category": "XML", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "XML data", "example": "xml", "minVersion": "8.3" },
+
+    { "name": "cidr", "category": "Network", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "IPv4 or IPv6 network", "example": "cidr", "minVersion": "8.0" },
+    { "name": "inet", "category": "Network", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "IPv4 or IPv6 host address", "example": "inet", "minVersion": "8.0" },
+    { "name": "macaddr", "category": "Network", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "MAC (media access control) address", "example": "macaddr", "minVersion": "8.0" },
+    { "name": "macaddr8", "category": "Network", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "MAC address (EUI-64 format)", "example": "macaddr8", "minVersion": "10" },
+
+    { "name": "point", "category": "Geometric", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Point on a plane", "example": "point", "minVersion": "8.0" },
+    { "name": "line", "category": "Geometric", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Infinite line", "example": "line", "minVersion": "8.0" },
+    { "name": "lseg", "category": "Geometric", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Line segment", "example": "lseg", "minVersion": "8.0" },
+    { "name": "box", "category": "Geometric", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Rectangular box", "example": "box", "minVersion": "8.0" },
+    { "name": "path", "category": "Geometric", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Geometric path (open or closed)", "example": "path", "minVersion": "8.0" },
+    { "name": "polygon", "category": "Geometric", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Closed geometric path", "example": "polygon", "minVersion": "8.0" },
+    { "name": "circle", "category": "Geometric", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Circle", "example": "circle", "minVersion": "8.0" },
+
+    { "name": "tsvector", "category": "Text Search", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Text search document", "example": "tsvector", "minVersion": "8.3" },
+    { "name": "tsquery", "category": "Text Search", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Text search query", "example": "tsquery", "minVersion": "8.3" },
+
+    { "name": "bit", "category": "Bit String", "aliases": [], "supportsLength": true, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Fixed-length bit string", "example": "bit(8)", "minVersion": "8.0" },
+    { "name": "bit varying", "category": "Bit String", "aliases": ["varbit"], "supportsLength": true, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Variable-length bit string", "example": "bit varying(16)", "minVersion": "8.0" },
+
+    { "name": "int4range", "category": "Range", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Range of integer", "example": "int4range", "minVersion": "9.2" },
+    { "name": "int8range", "category": "Range", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Range of bigint", "example": "int8range", "minVersion": "9.2" },
+    { "name": "numrange", "category": "Range", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Range of numeric", "example": "numrange", "minVersion": "9.2" },
+    { "name": "tsrange", "category": "Range", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Range of timestamp without time zone", "example": "tsrange", "minVersion": "9.2" },
+    { "name": "tstzrange", "category": "Range", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Range of timestamp with time zone", "example": "tstzrange", "minVersion": "9.2" },
+    { "name": "daterange", "category": "Range", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Range of date", "example": "daterange", "minVersion": "9.2" },
+
+    { "name": "int4multirange", "category": "Multirange", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Multirange of integer", "example": "int4multirange", "minVersion": "14" },
+    { "name": "int8multirange", "category": "Multirange", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Multirange of bigint", "example": "int8multirange", "minVersion": "14" },
+    { "name": "nummultirange", "category": "Multirange", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Multirange of numeric", "example": "nummultirange", "minVersion": "14" },
+    { "name": "tsmultirange", "category": "Multirange", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Multirange of timestamp without time zone", "example": "tsmultirange", "minVersion": "14" },
+    { "name": "tstzmultirange", "category": "Multirange", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Multirange of timestamp with time zone", "example": "tstzmultirange", "minVersion": "14" },
+    { "name": "datemultirange", "category": "Multirange", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Multirange of date", "example": "datemultirange", "minVersion": "14" },
+
+    { "name": "jsonpath", "category": "JSON", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Path expression for JSON data queries", "example": "jsonpath", "minVersion": "12" },
+
+    { "name": "pg_lsn", "category": "System", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "PostgreSQL log sequence number (LSN)", "example": "pg_lsn", "minVersion": "9.4" },
+    { "name": "pg_snapshot", "category": "System", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "User-level transaction ID snapshot", "example": "pg_snapshot", "minVersion": "13" },
+    { "name": "txid_snapshot", "category": "System", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Deprecated txid snapshot (use pg_snapshot)", "example": "txid_snapshot", "minVersion": "9.0" },
+
+    { "name": "oid", "category": "Object Identifier", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Numeric object identifier", "example": "oid", "minVersion": "8.0" },
+    { "name": "regproc", "category": "Object Identifier", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Function name", "example": "regproc", "minVersion": "8.0" },
+    { "name": "regprocedure", "category": "Object Identifier", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Function name with argument types", "example": "regprocedure", "minVersion": "8.0" },
+    { "name": "regoper", "category": "Object Identifier", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Operator name", "example": "regoper", "minVersion": "8.0" },
+    { "name": "regoperator", "category": "Object Identifier", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Operator name with argument types", "example": "regoperator", "minVersion": "8.0" },
+    { "name": "regclass", "category": "Object Identifier", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Relation class name", "example": "regclass", "minVersion": "8.0" },
+    { "name": "regtype", "category": "Object Identifier", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Data type name", "example": "regtype", "minVersion": "8.0" },
+    { "name": "regcollation", "category": "Object Identifier", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Collation name", "example": "regcollation", "minVersion": "13" },
+    { "name": "regrole", "category": "Object Identifier", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Role name", "example": "regrole", "minVersion": "9.5" },
+    { "name": "regnamespace", "category": "Object Identifier", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Namespace (schema) name", "example": "regnamespace", "minVersion": "9.5" },
+    { "name": "regconfig", "category": "Object Identifier", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Text search configuration", "example": "regconfig", "minVersion": "8.3" },
+    { "name": "regdictionary", "category": "Object Identifier", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": true, "description": "Text search dictionary", "example": "regdictionary", "minVersion": "8.3" }
+  ]
+}

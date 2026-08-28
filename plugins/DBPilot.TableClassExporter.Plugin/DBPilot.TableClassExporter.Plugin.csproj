@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>DBPilot.TableClassExporter.Plugin</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- El contrato lo proporciona DBPilot en tiempo de ejecución. Se referencia para compilar,
+         pero no se copia dentro del paquete del plugin para evitar dos versiones del SDK. -->
+    <ProjectReference Include="..\..\src\DBPilot.Plugins\DBPilot.Plugins.csproj"
+                      ReferenceOutputAssembly="true"
+                      Private="false" />
+  </ItemGroup>
+</Project>

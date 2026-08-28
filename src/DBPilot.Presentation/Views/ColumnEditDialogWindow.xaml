@@ -1,0 +1,135 @@
+<mah:MetroWindow x:Class="DBPilot.Presentation.Views.ColumnEditDialogWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+                 xmlns:controls="clr-namespace:DBPilot.Presentation.Controls"
+                 xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+                 xmlns:converters="clr-namespace:DBPilot.Presentation.Converters"
+                 Title="{Binding Title}" Height="560" Width="420"
+                 FontFamily="{DynamicResource MaterialDesignFont}" FontSize="12"
+                 WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+                 ShowMinButton="False" ShowMaxRestoreButton="False">
+    <mah:MetroWindow.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+        <converters:StringToVisibilityConverter x:Key="StringToVisibilityConverter" />
+    </mah:MetroWindow.Resources>
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- PK/Unique badges - same icons as the grid, here purely informational since they're
+             structural facts derived from constraints/indexes, not edited through this dialog. -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+            <materialDesign:PackIcon Kind="Key" Width="16" Height="16" Margin="0,0,4,0" VerticalAlignment="Center"
+                                      Foreground="#D4AF37" ToolTip="Primary Key"
+                                      Visibility="{Binding Row.IsPrimaryKey, Converter={StaticResource BooleanToVisibilityConverter}}" />
+            <materialDesign:PackIcon Kind="DiamondOutline" Width="15" Height="15" Margin="0,0,4,0" VerticalAlignment="Center"
+                                      Foreground="{DynamicResource PrimaryHueMidBrush}" ToolTip="Unique"
+                                      Visibility="{Binding Row.IsUnique, Converter={StaticResource BooleanToVisibilityConverter}}" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Margin="0,0,0,8">
+            <TextBlock Text="Name" />
+            <TextBox Text="{Binding Row.Name, UpdateSourceTrigger=PropertyChanged}" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Margin="0,0,0,8">
+            <TextBlock Text="Data Type" />
+            <controls:SearchableComboBox
+                Text="{Binding Row.DataType, UpdateSourceTrigger=PropertyChanged}"
+                SearchAliasesPath="Aliases"
+                DisplayMemberPath="Name"
+                ToolTip="{Binding Row.DataTypeDescription}"
+                ItemsSource="{Binding AvailableDataTypes}">
+                <ComboBox.GroupStyle>
+                    <GroupStyle>
+                        <GroupStyle.HeaderTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Name}" FontWeight="Bold" Opacity="0.7" Margin="4,4,0,0" />
+                            </DataTemplate>
+                        </GroupStyle.HeaderTemplate>
+                    </GroupStyle>
+                </ComboBox.GroupStyle>
+            </controls:SearchableComboBox>
+        </StackPanel>
+
+        <Grid Grid.Row="3" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                <TextBlock Text="Length" />
+                <TextBox Text="{Binding Row.MaxLength, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Row.IsLengthApplicable}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Margin="0,0,8,0">
+                <TextBlock Text="Precision" />
+                <TextBox Text="{Binding Row.NumericPrecision, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Row.IsPrecisionApplicable}" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="Scale" />
+                <TextBox Text="{Binding Row.NumericScale, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Row.IsScaleApplicable}" />
+            </StackPanel>
+        </Grid>
+
+        <StackPanel Grid.Row="4" Orientation="Horizontal" Margin="0,0,0,8">
+            <CheckBox Content="Nullable" IsChecked="{Binding Row.IsNullable}" IsEnabled="{Binding Row.IsNullableApplicable}" Margin="0,0,16,0" />
+            <CheckBox Content="Identity" IsChecked="{Binding Row.IsIdentity}" IsEnabled="{Binding Row.IsIdentityApplicable}" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="5" Margin="0,0,0,8">
+            <TextBlock Text="Default Value" />
+            <TextBox Text="{Binding Row.DefaultValue, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Row.IsDefaultApplicable}" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="6" Margin="0,0,0,8">
+            <TextBlock Text="Comment" />
+            <TextBox Text="{Binding Row.Comment, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" Height="60" />
+        </StackPanel>
+
+        <TextBlock Grid.Row="7" Text="{Binding ValidationError}" TextWrapping="Wrap"
+                   Foreground="Orange" Margin="0,0,0,8"
+                   Visibility="{Binding ValidationError, Converter={StaticResource StringToVisibilityConverter}}" />
+
+        <Grid Grid.Row="9" Margin="0,12,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="0" Command="{Binding DeleteCommand}" Width="100" HorizontalAlignment="Left"
+                    Visibility="{Binding ShowDeleteButton, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon Kind="DeleteOutline" Width="14" Height="14" Margin="0,0,4,0" Foreground="#E05252" />
+                    <TextBlock Text="Delete" Foreground="#E05252" />
+                </StackPanel>
+            </Button>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <Button Command="{Binding SaveCommand}" Width="90" Margin="0,0,8,0">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="ContentSaveOutline" Width="14" Height="14" Margin="0,0,4,0" />
+                        <TextBlock Text="Save" />
+                    </StackPanel>
+                </Button>
+                <Button Command="{Binding CancelCommand}" Width="90">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="Close" Width="14" Height="14" Margin="0,0,4,0" />
+                        <TextBlock Text="Cancel" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</mah:MetroWindow>

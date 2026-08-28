@@ -1,0 +1,37 @@
+<mah:MetroWindow x:Class="DBPilot.Presentation.Views.ConnectionErrorDialogWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+                 xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+                 Title="Error de conexión" Height="220" Width="440"
+                 FontFamily="{DynamicResource MaterialDesignFont}" FontSize="12"
+                 WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+                 TitleCharacterCasing="Normal"
+                 ShowMinButton="False" ShowMaxRestoreButton="False"
+                 TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="Auto">
+    <Grid Margin="22,20,22,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Orientation="Horizontal">
+            <materialDesign:PackIcon Kind="LanDisconnect" Width="34" Height="34"
+                                     Foreground="#F44747" VerticalAlignment="Top" Margin="0,0,16,0" />
+            <TextBlock x:Name="MessageText" TextWrapping="Wrap" FontSize="13" VerticalAlignment="Center"
+                       Foreground="{DynamicResource MaterialDesignBody}" />
+        </StackPanel>
+
+        <Border Grid.Row="1" Margin="0,16,0,0" Padding="10,8"
+                Background="{DynamicResource MaterialDesignChipBackground}"
+                BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1">
+            <TextBlock x:Name="DetailText" FontFamily="JetBrains Mono, Consolas" FontSize="11"
+                       Opacity="0.8" TextWrapping="Wrap"
+                       Foreground="{DynamicResource MaterialDesignBodyLight}" />
+        </Border>
+
+        <Button Grid.Row="2" Content="Cerrar" Width="100" HorizontalAlignment="Right"
+                Margin="0,16,0,0" Click="OnClose" />
+    </Grid>
+</mah:MetroWindow>

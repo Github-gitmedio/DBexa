@@ -1,0 +1,64 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+        Light-mode counterpart to DarkPalette.xaml. DESIGN.md is explicitly "dark mode
+        first" and only specifies a dark palette, so these values are derived (same hue
+        family/seed as the dark scheme, tones inverted for a light surface) rather than
+        taken verbatim from the spec. ThemeService swaps this dictionary in for
+        DarkPalette.xaml (and back) at the same MergedDictionaries slot when the user
+        toggles the theme - see Services/ThemeService.cs.
+    -->
+
+    <SolidColorBrush x:Key="MaterialDesignPaper" Color="#F7F7F8" />
+    <SolidColorBrush x:Key="MaterialDesignBackground" Color="#F7F7F8" />
+    <SolidColorBrush x:Key="MaterialDesignBody" Color="#1A1C1C" />
+    <SolidColorBrush x:Key="MaterialDesignBodyLight" Color="#44474E" />
+    <SolidColorBrush x:Key="MaterialDesignDivider" Color="#C4C6CF" />
+    <SolidColorBrush x:Key="MaterialDesignSelection" Color="#D8E2FF" />
+    <SolidColorBrush x:Key="MaterialDesignCardBackground" Color="#EFEFF1" />
+    <SolidColorBrush x:Key="MaterialDesignToolBarBackground" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="MaterialDesignTextBoxBorder" Color="#74777F" />
+    <SolidColorBrush x:Key="MaterialDesignChipBackground" Color="#E5E5E8" />
+
+    <SolidColorBrush x:Key="PrimaryHueLightBrush" Color="#D8E2FF" />
+    <SolidColorBrush x:Key="PrimaryHueMidBrush" Color="#2F5FB3" />
+    <SolidColorBrush x:Key="PrimaryHueDarkBrush" Color="#1A3E80" />
+    <SolidColorBrush x:Key="PrimaryHueLightForegroundBrush" Color="#001A42" />
+    <SolidColorBrush x:Key="PrimaryHueMidForegroundBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="PrimaryHueDarkForegroundBrush" Color="#FFFFFF" />
+
+    <SolidColorBrush x:Key="SecondaryHueLightBrush" Color="#E4E2E1" />
+    <SolidColorBrush x:Key="SecondaryHueMidBrush" Color="#57595F" />
+    <SolidColorBrush x:Key="SecondaryHueDarkBrush" Color="#3A3C42" />
+    <SolidColorBrush x:Key="SecondaryHueLightForegroundBrush" Color="#1B1C1C" />
+    <SolidColorBrush x:Key="SecondaryHueMidForegroundBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="SecondaryHueDarkForegroundBrush" Color="#FFFFFF" />
+
+    <!-- AvalonEdit (SQL editor / script viewer) - VS Code light counterpart -->
+    <SolidColorBrush x:Key="EditorBackground" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="EditorForeground" Color="#1E1E1E" />
+    <SolidColorBrush x:Key="EditorLineNumbers" Color="#237893" />
+    <SolidColorBrush x:Key="EditorSelectionBrush" Color="#ADD6FF" />
+    <SolidColorBrush x:Key="EditorSelectionForegroundBrush" Color="#000000" />
+
+    <!-- Autocompletado SQL: superficie y estados con contraste AA en tema claro. -->
+    <SolidColorBrush x:Key="CompletionBackgroundBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="CompletionForegroundBrush" Color="#1F2328" />
+    <SolidColorBrush x:Key="CompletionBorderBrush" Color="#8C959F" />
+    <SolidColorBrush x:Key="CompletionHoverBackgroundBrush" Color="#E8F1FC" />
+    <SolidColorBrush x:Key="CompletionHoverForegroundBrush" Color="#0D1117" />
+    <SolidColorBrush x:Key="CompletionSelectedBackgroundBrush" Color="#2F5FB3" />
+    <SolidColorBrush x:Key="CompletionSelectedForegroundBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="CompletionKeywordBrush" Color="#005FB8" />
+    <SolidColorBrush x:Key="CompletionTableBrush" Color="#00796B" />
+    <SolidColorBrush x:Key="CompletionViewBrush" Color="#7B1FA2" />
+    <SolidColorBrush x:Key="CompletionFunctionBrush" Color="#8A6200" />
+    <SolidColorBrush x:Key="CompletionProcedureBrush" Color="#B54708" />
+    <SolidColorBrush x:Key="CompletionColumnBrush" Color="#0067A3" />
+    <SolidColorBrush x:Key="CompletionSchemaBrush" Color="#007C91" />
+    <SolidColorBrush x:Key="CompletionDataTypeBrush" Color="#006EB8" />
+    <SolidColorBrush x:Key="CompletionSnippetBrush" Color="#7B1FA2" />
+    <SolidColorBrush x:Key="CompletionAliasBrush" Color="#8A4B08" />
+
+</ResourceDictionary>

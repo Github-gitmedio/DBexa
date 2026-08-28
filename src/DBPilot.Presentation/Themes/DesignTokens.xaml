@@ -1,0 +1,106 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!--
+        Literal color/typography/spacing tokens transcribed from DESIGN.md ("Technical
+        Precision" design system). This dictionary holds raw values only - nothing here
+        is consumed directly by controls. DarkPalette.xaml maps these onto the actual
+        DynamicResource keys MaterialDesignThemes/MahApps/our own styles read, so the
+        whole app can be re-themed by editing only these two files.
+    -->
+
+    <!-- Surface tiers (low -> high = darkest -> lightest, per M3 dark-scheme convention) -->
+    <SolidColorBrush x:Key="DesignSurfaceBrush" Color="#121414" />
+    <SolidColorBrush x:Key="DesignSurfaceDimBrush" Color="#121414" />
+    <SolidColorBrush x:Key="DesignSurfaceBrightBrush" Color="#38393A" />
+    <SolidColorBrush x:Key="DesignSurfaceContainerLowestBrush" Color="#0D0E0F" />
+    <SolidColorBrush x:Key="DesignSurfaceContainerLowBrush" Color="#1A1C1C" />
+    <SolidColorBrush x:Key="DesignSurfaceContainerBrush" Color="#1E2020" />
+    <SolidColorBrush x:Key="DesignSurfaceContainerHighBrush" Color="#282A2B" />
+    <SolidColorBrush x:Key="DesignSurfaceContainerHighestBrush" Color="#333535" />
+    <SolidColorBrush x:Key="DesignOnSurfaceBrush" Color="#E2E2E2" />
+    <SolidColorBrush x:Key="DesignOnSurfaceVariantBrush" Color="#C3C6D3" />
+    <SolidColorBrush x:Key="DesignInverseSurfaceBrush" Color="#E2E2E2" />
+    <SolidColorBrush x:Key="DesignInverseOnSurfaceBrush" Color="#2F3131" />
+    <SolidColorBrush x:Key="DesignOutlineBrush" Color="#8D909D" />
+    <SolidColorBrush x:Key="DesignOutlineVariantBrush" Color="#434752" />
+    <SolidColorBrush x:Key="DesignSurfaceTintBrush" Color="#AEC6FF" />
+    <SolidColorBrush x:Key="DesignSurfaceVariantBrush" Color="#333535" />
+    <SolidColorBrush x:Key="DesignBackgroundBrush" Color="#121414" />
+    <SolidColorBrush x:Key="DesignOnBackgroundBrush" Color="#E2E2E2" />
+
+    <!-- Primary (focused blue accent) -->
+    <SolidColorBrush x:Key="DesignPrimaryBrush" Color="#AEC6FF" />
+    <SolidColorBrush x:Key="DesignOnPrimaryBrush" Color="#002E6B" />
+    <SolidColorBrush x:Key="DesignPrimaryContainerBrush" Color="#2F5FB3" />
+    <SolidColorBrush x:Key="DesignOnPrimaryContainerBrush" Color="#D1DDFF" />
+    <SolidColorBrush x:Key="DesignInversePrimaryBrush" Color="#2B5CB0" />
+    <SolidColorBrush x:Key="DesignPrimaryFixedBrush" Color="#D8E2FF" />
+    <SolidColorBrush x:Key="DesignPrimaryFixedDimBrush" Color="#AEC6FF" />
+    <SolidColorBrush x:Key="DesignOnPrimaryFixedBrush" Color="#001A42" />
+    <SolidColorBrush x:Key="DesignOnPrimaryFixedVariantBrush" Color="#004396" />
+
+    <!-- Secondary (neutral grey accent) -->
+    <SolidColorBrush x:Key="DesignSecondaryBrush" Color="#C8C6C6" />
+    <SolidColorBrush x:Key="DesignOnSecondaryBrush" Color="#303030" />
+    <SolidColorBrush x:Key="DesignSecondaryContainerBrush" Color="#474747" />
+    <SolidColorBrush x:Key="DesignOnSecondaryContainerBrush" Color="#B6B5B4" />
+    <SolidColorBrush x:Key="DesignSecondaryFixedBrush" Color="#E4E2E1" />
+    <SolidColorBrush x:Key="DesignSecondaryFixedDimBrush" Color="#C8C6C6" />
+    <SolidColorBrush x:Key="DesignOnSecondaryFixedBrush" Color="#1B1C1C" />
+    <SolidColorBrush x:Key="DesignOnSecondaryFixedVariantBrush" Color="#474747" />
+
+    <!-- Tertiary (warm accent - warnings, secondary status) -->
+    <SolidColorBrush x:Key="DesignTertiaryBrush" Color="#FFB783" />
+    <SolidColorBrush x:Key="DesignOnTertiaryBrush" Color="#4F2500" />
+    <SolidColorBrush x:Key="DesignTertiaryContainerBrush" Color="#984D00" />
+    <SolidColorBrush x:Key="DesignOnTertiaryContainerBrush" Color="#FFD5B9" />
+    <SolidColorBrush x:Key="DesignTertiaryFixedBrush" Color="#FFDCC5" />
+    <SolidColorBrush x:Key="DesignTertiaryFixedDimBrush" Color="#FFB783" />
+    <SolidColorBrush x:Key="DesignOnTertiaryFixedBrush" Color="#301400" />
+    <SolidColorBrush x:Key="DesignOnTertiaryFixedVariantBrush" Color="#703700" />
+
+    <!-- Error -->
+    <SolidColorBrush x:Key="DesignErrorBrush" Color="#FFB4AB" />
+    <SolidColorBrush x:Key="DesignOnErrorBrush" Color="#690005" />
+    <SolidColorBrush x:Key="DesignErrorContainerBrush" Color="#93000A" />
+    <SolidColorBrush x:Key="DesignOnErrorContainerBrush" Color="#FFDAD6" />
+
+    <!--
+        Grid/Database Explorer design standard: a single accent for every
+        selection/hover/focus state across DataGrid, TreeView and their integrated
+        chrome (headers, context menus, filter/sort/search controls). Lives here
+        (theme-agnostic, always merged) rather than in Dark/LightPalette.xaml because
+        it does not change when the user toggles light/dark.
+    -->
+    <SolidColorBrush x:Key="GridAccentBrush" Color="#214283" />
+    <SolidColorBrush x:Key="OnGridAccentBrush" Color="#FFFFFF" />
+
+    <!--
+        Results grid: per-data-type cell coloring so a query result reads at a glance
+        (strings vs numbers vs booleans vs dates), independent of light/dark theme -
+        these mirror common code-editor syntax-highlight conventions. Used by
+        ResultsView.xaml.cs's AutoGeneratingColumn handler, not by XAML directly.
+    -->
+    <SolidColorBrush x:Key="ResultsStringBrush" Color="#CE9178" />
+    <SolidColorBrush x:Key="ResultsBooleanBrush" Color="#4EC9B0" />
+    <SolidColorBrush x:Key="ResultsDateBrush" Color="#9CDCFE" />
+    <SolidColorBrush x:Key="ResultsNullBrush" Color="#6A6A6A" />
+
+    <!-- Typography: monospaced-only, per DESIGN.md "Functional Alignment". Also theme-agnostic. -->
+    <FontFamily x:Key="DesignFontFamily">JetBrains Mono, Cascadia Mono, Consolas, Courier New</FontFamily>
+    <FontFamily x:Key="MaterialDesignFont">JetBrains Mono, Cascadia Mono, Consolas, Courier New</FontFamily>
+    <sys:Double x:Key="DesignFontSizeHeadlineLg">18</sys:Double>
+    <sys:Double x:Key="DesignFontSizeHeadlineMd">14</sys:Double>
+    <sys:Double x:Key="DesignFontSizeBodyMd">12</sys:Double>
+    <sys:Double x:Key="DesignFontSizeBodySm">11</sys:Double>
+    <sys:Double x:Key="DesignFontSizeLabelMd">11</sys:Double>
+
+    <!-- Spacing: 4px base unit -->
+    <sys:Double x:Key="DesignSpacingUnit">4</sys:Double>
+    <sys:Double x:Key="DesignContainerPadding">12</sys:Double>
+    <sys:Double x:Key="DesignToolbarHeight">36</sys:Double>
+    <sys:Double x:Key="DesignSidebarWidth">240</sys:Double>
+
+</ResourceDictionary>

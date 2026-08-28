@@ -1,0 +1,17 @@
+F:\DBPilot\src\DBPilot.Application\bin\Release\net9.0\DBPilot.Application.deps.json
+F:\DBPilot\src\DBPilot.Application\bin\Release\net9.0\DBPilot.Application.dll
+F:\DBPilot\src\DBPilot.Application\bin\Release\net9.0\DBPilot.Application.pdb
+F:\DBPilot\src\DBPilot.Application\bin\Release\net9.0\DBPilot.Domain.dll
+F:\DBPilot\src\DBPilot.Application\bin\Release\net9.0\DBPilot.Shared.dll
+F:\DBPilot\src\DBPilot.Application\bin\Release\net9.0\DBPilot.Domain.pdb
+F:\DBPilot\src\DBPilot.Application\bin\Release\net9.0\DBPilot.Shared.pdb
+F:\DBPilot\src\DBPilot.Application\obj\Release\net9.0\DBPilot.Application.csproj.AssemblyReference.cache
+F:\DBPilot\src\DBPilot.Application\obj\Release\net9.0\DBPilot.Application.GeneratedMSBuildEditorConfig.editorconfig
+F:\DBPilot\src\DBPilot.Application\obj\Release\net9.0\DBPilot.Application.AssemblyInfoInputs.cache
+F:\DBPilot\src\DBPilot.Application\obj\Release\net9.0\DBPilot.Application.AssemblyInfo.cs
+F:\DBPilot\src\DBPilot.Application\obj\Release\net9.0\DBPilot.Application.csproj.CoreCompileInputs.cache
+F:\DBPilot\src\DBPilot.Application\obj\Release\net9.0\DBPilot..46C16A8B.Up2Date
+F:\DBPilot\src\DBPilot.Application\obj\Release\net9.0\DBPilot.Application.dll
+F:\DBPilot\src\DBPilot.Application\obj\Release\net9.0\refint\DBPilot.Application.dll
+F:\DBPilot\src\DBPilot.Application\obj\Release\net9.0\DBPilot.Application.pdb
+F:\DBPilot\src\DBPilot.Application\obj\Release\net9.0\ref\DBPilot.Application.dll

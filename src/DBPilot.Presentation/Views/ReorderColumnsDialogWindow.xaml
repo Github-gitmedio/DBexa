@@ -1,0 +1,38 @@
+<mah:MetroWindow x:Class="DBPilot.Presentation.Views.ReorderColumnsDialogWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+                 xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+                 Title="Reorder Columns" Height="420" Width="360"
+                 FontFamily="{DynamicResource MaterialDesignFont}" FontSize="12"
+                 WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+                 ShowMinButton="False" ShowMaxRestoreButton="False">
+    <Grid Margin="16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ListBox Grid.Row="0" Grid.Column="0" ItemsSource="{Binding Items}" DisplayMemberPath="Name"
+                  SelectedItem="{Binding SelectedItem}" Margin="0,0,8,0" />
+
+        <StackPanel Grid.Row="0" Grid.Column="1" VerticalAlignment="Top">
+            <Button Command="{Binding MoveUpCommand}" Width="40" Height="32" Margin="0,0,0,4">
+                <materialDesign:PackIcon Kind="ArrowUp" Width="16" Height="16" />
+            </Button>
+            <Button Command="{Binding MoveDownCommand}" Width="40" Height="32">
+                <materialDesign:PackIcon Kind="ArrowDown" Width="16" Height="16" />
+            </Button>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal"
+                    HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Command="{Binding OkCommand}" Width="90" Margin="0,0,8,0" Content="OK" />
+            <Button Command="{Binding CancelCommand}" Width="90" Content="Cancel" />
+        </StackPanel>
+    </Grid>
+</mah:MetroWindow>

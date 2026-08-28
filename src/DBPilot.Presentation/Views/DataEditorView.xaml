@@ -1,0 +1,267 @@
+<UserControl x:Class="DBPilot.Presentation.Views.DataEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:behaviors="clr-namespace:DBPilot.Presentation.Behaviors"
+             xmlns:converters="clr-namespace:DBPilot.Presentation.Converters"
+             xmlns:controls="clr-namespace:DBPilot.Presentation.Controls">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+        <converters:StringToVisibilityConverter x:Key="StringToVisibilityConverter" />
+        <Style x:Key="ActionButton" TargetType="Button">
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Background="{DynamicResource MaterialDesignPaper}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Toolbar CRUD -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="12,12,12,0" VerticalAlignment="Top">
+            <Button Style="{StaticResource ActionButton}" Command="{Binding NewRowCommand}" ToolTip="Nuevo registro (encima de la seleccionada)">
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon Kind="PlusBoxOutline" Width="16" Height="16" Margin="0,0,4,0" />
+                    <TextBlock Text="Nuevo" />
+                </StackPanel>
+            </Button>
+            <Button x:Name="ConfirmEditButton" Style="{StaticResource ActionButton}"
+                    Click="OnConfirmEditClick" ToolTip="Confirmar edición (guarda en la BD)">
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon Kind="CheckCircleOutline" Width="16" Height="16" Margin="0,0,4,0" Foreground="#4CAF50" />
+                    <TextBlock Text="Confirmar" />
+                </StackPanel>
+            </Button>
+            <Button Style="{StaticResource ActionButton}" Command="{Binding CancelEditCommand}" ToolTip="Cancelar edición (descarta cambios)">
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon Kind="CloseCircleOutline" Width="16" Height="16" Margin="0,0,4,0" Foreground="#FFB300" />
+                    <TextBlock Text="Cancelar" />
+                </StackPanel>
+            </Button>
+            <Button Style="{StaticResource ActionButton}" Command="{Binding DeleteRowCommand}" ToolTip="Eliminar registro seleccionado">
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon Kind="DeleteOutline" Width="16" Height="16" Margin="0,0,4,0" Foreground="#E53935" />
+                    <TextBlock Text="Eliminar" />
+                </StackPanel>
+            </Button>
+            <Rectangle Width="1" Height="20" Margin="6,0" Fill="{DynamicResource MaterialDesignDivider}" />
+            <Button Style="{StaticResource ActionButton}" Command="{Binding RefreshCommand}" ToolTip="Recargar desde la BD">
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon Kind="Refresh" Width="16" Height="16" Margin="0,0,4,0" />
+                    <TextBlock Text="Refrescar" />
+                </StackPanel>
+            </Button>
+            <Button Style="{StaticResource ActionButton}" Command="{Binding GenerateScriptCommand}" ToolTip="Generar DML de los cambios y abrirlo en una pestaña SQL">
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon Kind="ScriptTextOutline" Width="16" Height="16" Margin="0,0,4,0" />
+                    <TextBlock Text="Generar DML" />
+                </StackPanel>
+            </Button>
+            <Separator Width="1" Margin="2,0,8,0" />
+            <ItemsControl ItemsSource="{Binding TableDataToolbarPluginActions}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Style="{StaticResource ActionButton}"
+                                Command="{Binding DataContext.ExecuteTableDataPluginActionCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                CommandParameter="{Binding}" ToolTip="{Binding ToolTip}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="{Binding Icon}" Width="16" Height="16" Margin="0,0,4,0" />
+                                <TextBlock Text="{Binding Title}" />
+                            </StackPanel>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button Style="{StaticResource ActionButton}" Command="{Binding CopyCSharpClassCommand}"
+                    ToolTip="Generar clase C# desde la estructura de la tabla y copiarla"
+                    Visibility="{Binding ShowLegacyCSharpCopyAction, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon Kind="LanguageCsharp" Width="16" Height="16" Margin="0,0,4,0" />
+                    <TextBlock Text="Generar clase C#" />
+                </StackPanel>
+            </Button>
+            <Button Style="{StaticResource ActionButton}" Command="{Binding SaveCSharpClassCommand}"
+                    ToolTip="Guardar clase C# generada"
+                    Visibility="{Binding HasCSharpClassExporter, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <materialDesign:PackIcon Kind="ContentSaveOutline" Width="16" Height="16" />
+            </Button>
+        </StackPanel>
+
+        <!-- Grid editable -->
+        <materialDesign:Card Grid.Row="1" Margin="12,12,12,12" Padding="0">
+            <DataGrid x:Name="RowsGrid" ItemsSource="{Binding RowsView}" SelectedItem="{Binding SelectedRow}"
+                      IsReadOnly="False" AutoGenerateColumns="True" CanUserAddRows="False" CanUserDeleteRows="False"
+                      EnableRowVirtualization="True" EnableColumnVirtualization="True"
+                      VirtualizingPanel.IsVirtualizing="True"
+                      VirtualizingPanel.VirtualizationMode="Recycling"
+                      ScrollViewer.CanContentScroll="True"
+                      ScrollViewer.IsDeferredScrollingEnabled="True"
+                      RowHeaderWidth="{Binding RowHeaderWidth}" HeadersVisibility="All"
+                      behaviors:DataGridSingleClickEdit.Enabled="True"
+                      AutoGeneratingColumn="OnAutoGeneratingColumn" LoadingRow="OnLoadingRow"
+                      CellEditEnding="OnCellEditEnding" PreviewKeyDown="OnPreviewKeyDown"
+                      PreparingCellForEdit="OnPreparingCellForEdit"
+                      Validation.Error="OnGridValidationError"
+                      PreviewMouseLeftButtonDown="OnPreviewMouseLeftButtonDown"
+                      MouseDoubleClick="OnRowsGridMouseDoubleClick"
+                      PreviewMouseRightButtonDown="OnRowsGridPreviewMouseRightButtonDown">
+                <DataGrid.ContextMenu>
+                    <ContextMenu Opened="OnRowsContextMenuOpened">
+                        <MenuItem x:Name="OpenSpecializedValueViewerMenuItem"
+                                  Header="Abrir visor/editor especializado..."
+                                  Click="OnOpenSpecializedValueViewerClick">
+                            <MenuItem.Icon>
+                                <materialDesign:PackIcon Kind="DatabaseEyeOutline" Width="16" Height="16" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+                    </ContextMenu>
+                </DataGrid.ContextMenu>
+                <DataGrid.Resources>
+                    <SolidColorBrush x:Key="PrimaryHueMidBrush" Color="#214283" />
+                </DataGrid.Resources>
+                <!--
+                    Fila de cabeceras con fondo OPACO: durante el scroll horizontal las filas de
+                    datos se desplazan por debajo; si la cabecera fuera transparente, su texto
+                    se "colaría" encima y daría la impresión de parpadeo.
+                -->
+                <DataGrid.ColumnHeaderStyle>
+                    <Style TargetType="DataGridColumnHeader">
+                        <Setter Property="Background" Value="{DynamicResource MaterialDesignToolBarBackground}" />
+                        <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesignDivider}" />
+                        <Setter Property="BorderThickness" Value="0,0,1,1" />
+                        <Setter Property="Padding" Value="8,6" />
+                        <Setter Property="SeparatorVisibility" Value="Collapsed" />
+                    </Style>
+                </DataGrid.ColumnHeaderStyle>
+                <DataGrid.RowHeaderStyle>
+                    <Style TargetType="DataGridRowHeader">
+                        <Setter Property="Background" Value="{DynamicResource MaterialDesignCardBackground}" />
+                        <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBodyLight}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesignDivider}" />
+                        <Setter Property="BorderThickness" Value="0,0,1,0" />
+                        <Setter Property="Padding" Value="4,0" />
+                        <Setter Property="HorizontalContentAlignment" Value="Right" />
+                    </Style>
+                </DataGrid.RowHeaderStyle>
+            </DataGrid>
+        </materialDesign:Card>
+
+        <!-- Paginador compacto compartido; conserva comandos y carga servidor existentes. -->
+        <controls:AdvancedFilterBar Grid.Row="2" Margin="12,0"
+                                    Summary="{Binding AdvancedFilterSummary}"
+                                    IsActive="{Binding HasAdvancedFilter}"
+                                    ClearCommand="{Binding ClearAdvancedFilterCommand}"
+                                    CustomizeRequested="OnCustomizeFilterRequested" />
+
+        <controls:CompactPaginator Grid.Row="4" Margin="0,5,0,8"
+                                   PageSizes="{Binding PageSizes}"
+                                   PageSize="{Binding PageSize, Mode=TwoWay}"
+                                   RangeLabel="{Binding CompactRangeLabel}"
+                                   TotalLabel="{Binding PaginatorTotalLabel}"
+                                   FirstPageCommand="{Binding FirstPageCommand}"
+                                   PreviousPageCommand="{Binding PrevPageCommand}"
+                                   NextPageCommand="{Binding NextPageCommand}"
+                                   LastPageCommand="{Binding LastPageCommand}"
+                                   IsPagingEnabled="True"
+                                   IsLoading="{Binding IsLoading}" />
+
+        <!-- Notificación descartable: no flota sobre la grilla ni altera el estado de edición. -->
+        <Border Grid.Row="3" Margin="12,5,12,4" Padding="0"
+                Background="{DynamicResource MaterialDesignCardBackground}"
+                BorderThickness="1" BorderBrush="{DynamicResource MaterialDesignDivider}"
+                CornerRadius="4"
+                Visibility="{Binding StatusMessage, Converter={StaticResource StringToVisibilityConverter}}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="4" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" CornerRadius="4,0,0,4">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="{DynamicResource PrimaryHueMidBrush}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsStatusError}" Value="True">
+                                    <Setter Property="Background" Value="#C53030" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsStatusWarning}" Value="True">
+                                    <Setter Property="Background" Value="#D97706" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsStatusSuccess}" Value="True">
+                                    <Setter Property="Background" Value="#2E7D32" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                </Border>
+
+                <materialDesign:PackIcon Grid.Column="1" Width="18" Height="18"
+                                         Margin="11,10,9,10" VerticalAlignment="Top">
+                    <materialDesign:PackIcon.Style>
+                        <Style TargetType="materialDesign:PackIcon">
+                            <Setter Property="Kind" Value="InformationOutline" />
+                            <Setter Property="Foreground" Value="{DynamicResource PrimaryHueMidBrush}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsStatusError}" Value="True">
+                                    <Setter Property="Kind" Value="AlertCircleOutline" />
+                                    <Setter Property="Foreground" Value="#C53030" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsStatusWarning}" Value="True">
+                                    <Setter Property="Kind" Value="AlertOutline" />
+                                    <Setter Property="Foreground" Value="#D97706" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsStatusSuccess}" Value="True">
+                                    <Setter Property="Kind" Value="CheckCircleOutline" />
+                                    <Setter Property="Foreground" Value="#2E7D32" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </materialDesign:PackIcon.Style>
+                </materialDesign:PackIcon>
+
+                <ScrollViewer Grid.Column="2" MaxHeight="90" Margin="0,8,8,8"
+                              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap"
+                               Foreground="{DynamicResource MaterialDesignBody}"
+                               VerticalAlignment="Center" LineHeight="18" />
+                </ScrollViewer>
+
+                <Button x:Name="CloseStatusButton" Grid.Column="3"
+                        Width="14" Height="14" Margin="3,3,4,0" Padding="0"
+                        VerticalAlignment="Top" HorizontalAlignment="Right"
+                        VerticalContentAlignment="Center" HorizontalContentAlignment="Center"
+                        Command="{Binding DismissStatusCommand}"
+                        ToolTip="Cerrar mensaje" AutomationProperties.Name="Cerrar mensaje" Cursor="Hand"
+                        Background="Transparent" BorderThickness="0"
+                        Foreground="{DynamicResource MaterialDesignBodyLight}">
+                    <!-- X vectorial: no depende de una fuente de iconos y permanece nítida con DPI alto. -->
+                    <Viewbox x:Name="CloseStatusGlyph" Width="13" Height="13" Stretch="Uniform"
+                             HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Canvas Width="14" Height="14">
+                            <Path Data="M 2,2 L 12,12 M 12,2 L 2,12"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                        </Canvas>
+                    </Viewbox>
+                </Button>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

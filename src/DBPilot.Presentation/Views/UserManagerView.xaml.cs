@@ -1,0 +1,8 @@
+using System.Windows; using System.Windows.Controls; using DBPilot.Presentation.Helpers; using DBPilot.Presentation.ViewModels; using MaterialDesignThemes.Wpf;
+namespace DBPilot.Presentation.Views;
+public partial class UserManagerView : UserControl { public UserManagerView(){InitializeComponent();Loaded+=async(_,_)=>{if(DataContext is UserManagerViewModel vm){ ConfigureNameFilter(vm); if(vm.Items.Count==0)await vm.RefreshAsync();}};}
+ private void ConfigureNameFilter(UserManagerViewModel vm) => NameColumn.Header = DataGridColumnStyling.CreateFilterHeader("Nombre", PackIconKind.AccountOutline, UsersGrid, (_, text) => vm.SearchText = text ?? string.Empty, (_, _) => OpenCustomNameFilter(vm));
+ private void OpenCustomNameFilter(UserManagerViewModel vm){var input=new TextInputDialogViewModel("Filtro personalizado", "Nombre contiene", vm.SearchText);var dialog=new TextInputDialogWindow(input){Owner=Window.GetWindow(this)};if(dialog.ShowDialog()==true)vm.SearchText=input.Value;}
+ private async void OnNewClick(object s,RoutedEventArgs e)=>await EditAsync(null); private async void OnEditClick(object s,RoutedEventArgs e){if(DataContext is UserManagerViewModel vm&&vm.SelectedRole is not null)await EditAsync(vm.SelectedRole);} private async void OnDeleteClick(object s,RoutedEventArgs e){if(DataContext is UserManagerViewModel vm)await vm.DeleteSelectedAsync();}
+ private async Task EditAsync(DBPilot.Domain.Entities.RoleInfo? role){if(DataContext is not UserManagerViewModel vm)return;var editor=vm.CreateEditor(role);var dialog=new RoleEditorWindow(editor){Owner=Window.GetWindow(this)};if(dialog.ShowDialog()==true)await vm.ApplyAsync(editor);}
+}

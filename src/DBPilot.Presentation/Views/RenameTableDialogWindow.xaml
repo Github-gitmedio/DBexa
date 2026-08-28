@@ -1,0 +1,33 @@
+<mah:MetroWindow x:Class="DBPilot.Presentation.Views.RenameTableDialogWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+                 xmlns:converters="clr-namespace:DBPilot.Presentation.Converters"
+                 Title="Rename Table" Height="180" Width="360"
+                 FontFamily="{DynamicResource MaterialDesignFont}" FontSize="12"
+                 WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+                 ShowMinButton="False" ShowMaxRestoreButton="False">
+    <mah:MetroWindow.Resources>
+        <converters:StringToVisibilityConverter x:Key="StringToVisibilityConverter" />
+    </mah:MetroWindow.Resources>
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="New name" Margin="0,0,0,4" />
+        <TextBox Grid.Row="1" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Grid.Row="2" Text="{Binding ValidationError}" TextWrapping="Wrap"
+                   Foreground="Orange" Margin="0,8,0,0" VerticalAlignment="Top"
+                   Visibility="{Binding ValidationError, Converter={StaticResource StringToVisibilityConverter}}" />
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Command="{Binding SaveCommand}" Width="90" Margin="0,0,8,0" Content="OK" />
+            <Button Command="{Binding CancelCommand}" Width="90" Content="Cancel" />
+        </StackPanel>
+    </Grid>
+</mah:MetroWindow>

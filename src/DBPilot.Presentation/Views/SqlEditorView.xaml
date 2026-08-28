@@ -1,0 +1,413 @@
+<UserControl x:Class="DBPilot.Presentation.Views.SqlEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:avalonEdit="http://icsharpcode.net/sharpdevelop/avalonedit"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:behaviors="clr-namespace:DBPilot.Presentation.Behaviors">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+        <Style x:Key="EditorToolButton" TargetType="Button">
+            <Setter Property="Margin" Value="0,0,4,0" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+
+        <Style x:Key="SearchIconButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="6,3" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderThickness="0" SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#18808080" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#2C808080" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SearchOptionToggle" TargetType="ToggleButton">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Padding" Value="5,2" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBodyLight}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="FontFamily" Value="Consolas" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#332F5FB3" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource PrimaryHueMidBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#18808080" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SelectionActionButton" TargetType="Button">
+            <Setter Property="Width" Value="31" />
+            <Setter Property="Height" Value="29" />
+            <Setter Property="Padding" Value="5" />
+            <Setter Property="Margin" Value="1,0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="SelectionActionBorder"
+                                Background="{TemplateBinding Background}"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              Margin="{TemplateBinding Padding}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="SelectionActionBorder" Property="Background" Value="#20808080" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="SelectionActionBorder" Property="Background" Value="#38808080" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Background="{DynamicResource EditorBackground}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Fila 0: barra de herramientas -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="4,4,4,0"
+                    Background="{DynamicResource MaterialDesignCardBackground}">
+            <ComboBox ItemsSource="{Binding Connections}" SelectedItem="{Binding SelectedConnection, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                      Width="170" Margin="6,2,0,2" ToolTip="Conexión PostgreSQL activa">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="DatabaseOutline" Width="15" Height="15" Margin="0,0,6,0"
+                                                     Foreground="{DynamicResource PrimaryHueMidBrush}" />
+                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+            <ComboBox ItemsSource="{Binding Databases}" SelectedItem="{Binding SelectedDatabase, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                      Width="130" Margin="6,2,0,2" ToolTip="Base de datos activa">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="Database" Width="15" Height="15" Margin="0,0,6,0"
+                                                     Foreground="{DynamicResource PrimaryHueMidBrush}" />
+                            <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+            <Button Style="{StaticResource EditorToolButton}" Command="{Binding FormatCommand}"
+                    ToolTip="Formatear SQL (Ctrl+Shift+F)">
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon Kind="FormatAlignLeft" Width="16" Height="16" Margin="0,0,4,0" VerticalAlignment="Center" />
+                    <TextBlock Text="Format" />
+                </StackPanel>
+            </Button>
+            <Button Style="{StaticResource EditorToolButton}" Command="{Binding ValidateAgainstServerCommand}"
+                    ToolTip="Validar sintaxis, objetos, tipos y funciones con el parser real de PostgreSQL">
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon Kind="ShieldCheckOutline" Width="16" Height="16" Margin="0,0,4,0" />
+                    <TextBlock Text="Validar" />
+                </StackPanel>
+            </Button>
+            <Button Style="{StaticResource EditorToolButton}" Click="OnFindClick"
+                    ToolTip="Buscar (Ctrl+F)">
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon Kind="Magnify" Width="16" Height="16" Margin="0,0,4,0" VerticalAlignment="Center" />
+                    <TextBlock Text="Find" />
+                </StackPanel>
+            </Button>
+            <Button Style="{StaticResource EditorToolButton}" Click="OnToggleBookmarkClick"
+                    ToolTip="Alternar marcador (Ctrl+F2)">
+                <materialDesign:PackIcon Kind="BookmarkOutline" Width="16" Height="16" VerticalAlignment="Center" />
+            </Button>
+            <Button Style="{StaticResource EditorToolButton}" Click="OnPrevBookmarkClick"
+                    ToolTip="Marcador anterior (Shift+F2)">
+                <materialDesign:PackIcon Kind="ChevronUp" Width="16" Height="16" VerticalAlignment="Center" />
+            </Button>
+            <Button Style="{StaticResource EditorToolButton}" Click="OnNextBookmarkClick"
+                    ToolTip="Marcador siguiente (F2)">
+                <materialDesign:PackIcon Kind="ChevronDown" Width="16" Height="16" VerticalAlignment="Center" />
+            </Button>
+            <Rectangle Width="1" Height="18" Fill="{DynamicResource MaterialDesignDivider}" Margin="3,0,7,0" />
+            <Button x:Name="NavigateBackButton" Style="{StaticResource EditorToolButton}" Click="OnNavigateBackClick"
+                    IsEnabled="False" ToolTip="Navegar atrás (Alt+Izquierda)">
+                <materialDesign:PackIcon Kind="ArrowLeft" Width="16" Height="16" />
+            </Button>
+            <Button x:Name="NavigateForwardButton" Style="{StaticResource EditorToolButton}" Click="OnNavigateForwardClick"
+                    IsEnabled="False" ToolTip="Navegar adelante (Alt+Derecha)">
+                <materialDesign:PackIcon Kind="ArrowRight" Width="16" Height="16" />
+            </Button>
+            <Button Style="{StaticResource EditorToolButton}" Click="OnGoToLineClick"
+                    ToolTip="Ir a línea (Ctrl+G)">
+                <materialDesign:PackIcon Kind="FormatListNumbered" Width="16" Height="16" />
+            </Button>
+            <Button Style="{StaticResource EditorToolButton}" Click="OnToggleOutlineClick"
+                    ToolTip="Estructura y símbolos (Ctrl+F12)">
+                <materialDesign:PackIcon Kind="FileTreeOutline" Width="16" Height="16" />
+            </Button>
+            <TextBlock VerticalAlignment="Center" Margin="8,0,0,0" Opacity="0.5" FontSize="11"
+                       Text="Snippets: sel ins upd del jn lj rj cte crp crf + Tab  ·  Multicursor: Ctrl+Alt+↑/↓" />
+        </StackPanel>
+
+        <!-- Fila 1: barra de búsqueda (oculta por defecto, aparece bajo el toolbar) -->
+        <Border x:Name="SearchBar" Grid.Row="1" Visibility="Collapsed"
+                Background="{DynamicResource MaterialDesignCardBackground}"
+                BorderBrush="{DynamicResource MaterialDesignDivider}"
+                BorderThickness="0,0,0,1"
+                Padding="6,5">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+
+                <materialDesign:PackIcon Kind="Magnify" Width="14" Height="14"
+                                         VerticalAlignment="Center" Margin="0,0,5,0"
+                                         Foreground="{DynamicResource MaterialDesignBodyLight}" />
+
+                <TextBox x:Name="SearchBox" Width="210" VerticalAlignment="Center"
+                         Margin="0,0,4,0"
+                         ToolTip="Texto a buscar — Enter: siguiente  ·  Shift+Enter: anterior  ·  Esc: cerrar" />
+
+                <Button x:Name="SearchPrevBtn" Style="{StaticResource SearchIconButton}"
+                        ToolTip="Resultado anterior (Shift+Enter)" Margin="0,0,1,0">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="ArrowUp" Width="13" Height="13" VerticalAlignment="Center" Margin="0,0,3,0" />
+                        <TextBlock Text="Anterior" FontSize="11" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <Button x:Name="SearchNextBtn" Style="{StaticResource SearchIconButton}"
+                        ToolTip="Resultado siguiente (Enter)" Margin="0,0,8,0">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="ArrowDown" Width="13" Height="13" VerticalAlignment="Center" Margin="0,0,3,0" />
+                        <TextBlock Text="Siguiente" FontSize="11" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <Rectangle Width="1" Height="16" Fill="{DynamicResource MaterialDesignDivider}"
+                           Margin="0,0,8,0" VerticalAlignment="Center" />
+
+                <ToggleButton x:Name="SearchMatchCase" Style="{StaticResource SearchOptionToggle}"
+                              ToolTip="Distinguir mayúsculas y minúsculas" Margin="0,0,2,0">
+                    <TextBlock Text="Aa" FontWeight="Bold" />
+                </ToggleButton>
+
+                <ToggleButton x:Name="SearchWholeWords" Style="{StaticResource SearchOptionToggle}"
+                              ToolTip="Solo palabras completas" Margin="0,0,2,0">
+                    <TextBlock Text="|w|" />
+                </ToggleButton>
+
+                <ToggleButton x:Name="SearchUseRegex" Style="{StaticResource SearchOptionToggle}"
+                              ToolTip="Usar expresión regular" Margin="0,0,8,0">
+                    <TextBlock Text=".*" />
+                </ToggleButton>
+
+                <Rectangle Width="1" Height="16" Fill="{DynamicResource MaterialDesignDivider}"
+                           Margin="0,0,8,0" VerticalAlignment="Center" />
+
+                <TextBlock x:Name="SearchMatchCount" VerticalAlignment="Center"
+                           FontSize="11" Opacity="0.65" Margin="0,0,8,0" />
+
+                <Button x:Name="SearchCloseBtn" Style="{StaticResource SearchIconButton}"
+                        ToolTip="Cerrar búsqueda (Esc)">
+                    <materialDesign:PackIcon Kind="Close" Width="13" Height="13" />
+                </Button>
+
+            </StackPanel>
+        </Border>
+
+        <!-- Fila 2: editor de código + outline profesional opcional -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <avalonEdit:TextEditor x:Name="Editor" Grid.Column="0"
+                                   ShowLineNumbers="True"
+                                   Padding="0,0,0,0"
+                                   behaviors:AvalonEditTheme.Apply="True"
+                                   behaviors:AvalonEditBehavior.BindableText="{Binding SqlText, Mode=TwoWay}" />
+            <!-- Estado contextual de la sentencia en ejecución. Se dibuja sobre el editor,
+                 alineado con la primera línea del SQL activo, sin ocupar espacio de la
+                 barra principal ni bloquear la edición/cancelación. -->
+            <ItemsControl x:Name="ExecutionIndicatorLayer" Grid.Column="0" Panel.ZIndex="90"
+                          ItemsSource="{Binding ActiveQueryExecutions}"
+                          Background="{x:Null}" IsHitTestVisible="False" ClipToBounds="True">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><Canvas /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemContainerStyle>
+                    <Style TargetType="ContentPresenter">
+                        <Setter Property="Canvas.Left" Value="3" />
+                        <Setter Property="Canvas.Top" Value="{Binding VisualTop}" />
+                        <Setter Property="Visibility"
+                                Value="{Binding IsAnchorVisible, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                    </Style>
+                </ItemsControl.ItemContainerStyle>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Width="{Binding VisualWidth}" Height="18" ToolTip="{Binding ToolTipText}">
+                            <materialDesign:PackIcon Kind="Loading" Width="14" Height="14"
+                                                     HorizontalAlignment="Left" VerticalAlignment="Center"
+                                                     Foreground="{DynamicResource PrimaryHueMidBrush}"
+                                                     RenderTransformOrigin="0.5,0.5">
+                                <materialDesign:PackIcon.RenderTransform>
+                                    <RotateTransform />
+                                </materialDesign:PackIcon.RenderTransform>
+                                <materialDesign:PackIcon.Triggers>
+                                    <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                                        <BeginStoryboard>
+                                            <Storyboard RepeatBehavior="Forever">
+                                                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.Angle"
+                                                                 From="0" To="360" Duration="0:0:0.85" />
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </EventTrigger>
+                                </materialDesign:PackIcon.Triggers>
+                            </materialDesign:PackIcon>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
+                                        Background="Transparent" VerticalAlignment="Center">
+                                <materialDesign:PackIcon Kind="TimerOutline" Width="13" Height="13" Margin="0,0,4,0"
+                                                         Foreground="{DynamicResource PrimaryHueMidBrush}"
+                                                         VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding ElapsedText}" FontSize="10.5" FontWeight="SemiBold"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <GridSplitter x:Name="OutlineSplitter" Grid.Column="1" Width="4" Visibility="Collapsed"
+                          HorizontalAlignment="Center" Background="{DynamicResource MaterialDesignDivider}" />
+            <Border x:Name="OutlinePanel" Grid.Column="2" Width="280" Visibility="Collapsed"
+                    Background="{DynamicResource MaterialDesignCardBackground}"
+                    BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1,0,0,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <DockPanel Margin="10,8,6,6">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource SearchIconButton}"
+                                Click="OnCloseOutlineClick" ToolTip="Cerrar estructura">
+                            <materialDesign:PackIcon Kind="Close" Width="14" Height="14" />
+                        </Button>
+                        <materialDesign:PackIcon Kind="FileTreeOutline" Width="16" Height="16"
+                                                 Margin="0,0,6,0" Foreground="{DynamicResource PrimaryHueMidBrush}" />
+                        <TextBlock Text="Estructura SQL" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <TextBox x:Name="OutlineSearchBox" Grid.Row="1" Margin="8,0,8,7"
+                             ToolTip="Filtrar tablas, alias, CTE, funciones y rutinas" />
+                    <TreeView x:Name="OutlineTree" Grid.Row="2" Margin="4,0,4,4"
+                              SelectedItemChanged="OnOutlineSelectedItemChanged">
+                        <TreeView.ItemTemplate>
+                            <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+                                <StackPanel Orientation="Horizontal" Margin="1">
+                                    <TextBlock Text="{Binding Glyph}" Width="20"
+                                               Foreground="{DynamicResource PrimaryHueMidBrush}" />
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" />
+                                        <TextBlock Text="{Binding Detail}" FontSize="10" Opacity="0.58" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </HierarchicalDataTemplate>
+                        </TreeView.ItemTemplate>
+                    </TreeView>
+                    <TextBlock Grid.Row="3" Margin="8,4,8,8" Opacity="0.55" FontSize="10"
+                               Text="Enter/doble clic: navegar  ·  F12: definición" />
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Capa flotante propia del editor. A diferencia de Popup, no se cierra en el
+             MouseUp que termina la selección y queda anclada al puntero/cursor real. -->
+        <Canvas x:Name="SelectionActionsLayer" Grid.Row="2" Panel.ZIndex="100"
+                Background="{x:Null}" ClipToBounds="True">
+            <Border x:Name="SelectionActionsBar"
+                    Visibility="Collapsed"
+                    Background="{DynamicResource MaterialDesignCardBackground}"
+                    BorderBrush="{DynamicResource MaterialDesignDivider}"
+                    BorderThickness="1"
+                    Padding="3"
+                    Effect="{DynamicResource MaterialDesignElevationShadow2}">
+                <StackPanel Orientation="Horizontal">
+                    <Button x:Name="SendSelectionToAssistantButton"
+                            Style="{StaticResource SelectionActionButton}"
+                            Click="OnSendSelectionToAssistantClick"
+                            ToolTip="Enviar selección al Asistente de IA">
+                        <materialDesign:PackIcon Kind="LightbulbOnOutline" Width="17" Height="17"
+                                                 Foreground="#F5A623" />
+                    </Button>
+                    <Rectangle Width="1" Height="18" Margin="2,0"
+                               Fill="{DynamicResource MaterialDesignDivider}" />
+                    <Button Style="{StaticResource SelectionActionButton}"
+                            Click="OnSelectionCommentClick"
+                            ToolTip="Comentar selección">
+                        <materialDesign:PackIcon Kind="CommentTextOutline" Width="16" Height="16" />
+                    </Button>
+                    <Button Style="{StaticResource SelectionActionButton}"
+                            Click="OnSelectionExecuteClick"
+                            ToolTip="Ejecutar selección (F5)">
+                        <materialDesign:PackIcon Kind="PlayOutline" Width="17" Height="17"
+                                                 Foreground="#36A852" />
+                    </Button>
+                    <Button Style="{StaticResource SelectionActionButton}"
+                            Click="OnSelectionCopyClick"
+                            ToolTip="Copiar selección">
+                        <materialDesign:PackIcon Kind="ContentCopy" Width="16" Height="16" />
+                    </Button>
+                </StackPanel>
+            </Border>
+        </Canvas>
+    </Grid>
+</UserControl>

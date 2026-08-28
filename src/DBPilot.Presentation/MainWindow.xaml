@@ -1,0 +1,604 @@
+<mah:MetroWindow x:Class="DBPilot.Presentation.MainWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+                 xmlns:xcad="https://github.com/Dirkster99/AvalonDock"
+                 xmlns:local="clr-namespace:DBPilot.Presentation"
+                 xmlns:views="clr-namespace:DBPilot.Presentation.Views"
+                 xmlns:vm="clr-namespace:DBPilot.Presentation.ViewModels"
+                 xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+                 xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+                 Title="DBexa" Height="800" Width="1280"
+                 Icon="/DBexa;component/Assets/DBexa.AppIcon.ico"
+                 MinHeight="540" MinWidth="860"
+                 WindowStyle="None" ResizeMode="CanResize" ShowTitleBar="False"
+                 ShowMinButton="False" ShowMaxRestoreButton="False" ShowCloseButton="False"
+                 FontFamily="{DynamicResource MaterialDesignFont}" FontSize="12"
+                 WindowStartupLocation="CenterScreen"
+                 PreviewMouseDown="OnMainWindowPreviewMouseDown"
+                 Deactivated="OnMainWindowDeactivated">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="36" ResizeBorderThickness="6"
+                            CornerRadius="0" GlassFrameThickness="0"
+                            UseAeroCaptionButtons="False" />
+    </shell:WindowChrome.WindowChrome>
+    <mah:MetroWindow.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+        <DataTemplate DataType="{x:Type vm:SqlEditorViewModel}">
+            <views:SqlEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:TableEditorViewModel}">
+            <views:TableEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DataEditorViewModel}">
+            <views:DataEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DatabaseDiagramViewModel}">
+            <views:DatabaseDiagramView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ServerStatusViewModel}">
+            <views:ServerStatusView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:UserManagerViewModel}">
+            <views:UserManagerView />
+        </DataTemplate>
+
+        <!-- ── ToolBar inferior (pill-shaped, estilo Linear/Vercel) ───────────── -->
+        <Style x:Key="PillIconButton" TargetType="Button">
+            <Setter Property="Width" Value="40" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Margin" Value="3,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" CornerRadius="20"
+                                Background="{TemplateBinding Background}"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource MaterialDesignDivider}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Botón de IA resaltado (función activa) -->
+        <Style x:Key="PillAiButton" TargetType="Button">
+            <Setter Property="Width" Value="46" />
+            <Setter Property="Height" Value="46" />
+            <Setter Property="Margin" Value="3,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Background">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#FF8B5CF6" Offset="0" />
+                        <GradientStop Color="#FF6366F1" Offset="1" />
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" CornerRadius="23"
+                                Background="{TemplateBinding Background}"
+                                SnapsToDevicePixels="True">
+                            <Border.Effect>
+                                <DropShadowEffect Color="#8B5CF6" BlurRadius="16"
+                                                  ShadowDepth="0" Opacity="0.6" />
+                            </Border.Effect>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.88" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Navegación compacta: el menú horizontal aparece al pulsar la hamburguesa. -->
+        <Style x:Key="TopNavigationButton" TargetType="ToggleButton">
+            <Setter Property="Width" Value="38" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesignDivider}" />
+            <Setter Property="BorderThickness" Value="0,0,1,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="NavigationButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="NavigationButtonBorder" Property="Background" Value="{DynamicResource MaterialDesignDivider}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="NavigationButtonBorder" Property="Background" Value="{DynamicResource GridAccentBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Encabezado de primer nivel de la barra de título. No reutiliza el template
+             general de MenuItem porque éste reserva columnas para icono, atajo y flecha,
+             dejando los títulos Archivo/Herramientas descentrados y demasiado anchos. -->
+        <Style x:Key="TitleMenuHeaderStyle" TargetType="MenuItem">
+            <Setter Property="Height" Value="35" />
+            <Setter Property="Padding" Value="9,0" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <Grid x:Name="TitleMenuRoot" Height="{TemplateBinding Height}"
+                              SnapsToDevicePixels="True">
+                            <Border x:Name="TitleMenuBorder" Background="{TemplateBinding Background}"
+                                    Padding="{TemplateBinding Padding}" CornerRadius="3">
+                                <ContentPresenter ContentSource="Header" RecognizesAccessKey="True"
+                                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <Popup x:Name="Submenu" Placement="Bottom"
+                                   PlacementTarget="{Binding ElementName=TitleMenuRoot}"
+                                   VerticalOffset="-1"
+                                   IsOpen="{TemplateBinding IsSubmenuOpen}"
+                                   AllowsTransparency="True" Focusable="False" PopupAnimation="None">
+                                <Border MinWidth="220"
+                                        Background="{DynamicResource MaterialDesignCardBackground}"
+                                        BorderBrush="{DynamicResource MaterialDesignDivider}"
+                                        BorderThickness="1" CornerRadius="5" Padding="2">
+                                    <Border.Effect>
+                                        <DropShadowEffect BlurRadius="12" ShadowDepth="2"
+                                                          Opacity="0.32" Color="Black" />
+                                    </Border.Effect>
+                                    <StackPanel IsItemsHost="True"
+                                                KeyboardNavigation.DirectionalNavigation="Cycle" />
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="TitleMenuBorder" Property="Background"
+                                        Value="{DynamicResource GridAccentBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource OnGridAccentBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsSubmenuOpen" Value="True">
+                                <Setter TargetName="TitleMenuBorder" Property="Background"
+                                        Value="{DynamicResource GridAccentBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource OnGridAccentBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="TitleBarButton" TargetType="Button">
+            <Setter Property="Width" Value="46" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Arrow" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource MaterialDesignDivider}" />
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Opacity" Value="0.72" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="TitleBarCloseButton" TargetType="Button" BasedOn="{StaticResource TitleBarButton}">
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#C42B1C" />
+                    <Setter Property="Foreground" Value="White" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Barra principal: comandos compactos para conservar espacio vertical y
+             permitir que la ventana siga siendo cómoda en resoluciones reducidas. -->
+        <Style x:Key="MainToolbarButton" TargetType="Button">
+            <Setter Property="Height" Value="30" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="Padding" Value="7,2" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="MainToolbarSeparator" TargetType="Separator">
+            <Setter Property="Height" Value="22" />
+            <Setter Property="Margin" Value="4,0" />
+        </Style>
+    </mah:MetroWindow.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Barra de título propia. WindowChrome convierte toda el área no interactiva en
+             caption nativo: arrastre, Snap, doble clic y menú del sistema siguen funcionando. -->
+        <Border x:Name="CustomTitleBar" Grid.Row="0" Height="36"
+                Background="{DynamicResource MaterialDesignCardBackground}"
+                BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="0,0,0,1"
+                MouseLeftButtonDown="OnTitleBarMouseLeftButtonDown"
+                MouseRightButtonUp="OnTitleBarMouseRightButtonUp">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Identidad/título primero; esta zona continúa siendo arrastrable. -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="10,0,12,0"
+                            VerticalAlignment="Center" IsHitTestVisible="False">
+                    <materialDesign:PackIcon Kind="DatabaseOutline" Width="16" Height="16"
+                                             Foreground="{DynamicResource PrimaryHueMidBrush}" Margin="0,0,7,0" />
+                    <TextBlock Text="DBexa" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <TextBlock Text="  ·  " Opacity="0.45" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding ActiveDocument.Title}" Opacity="0.75" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" MaxWidth="360" />
+                </StackPanel>
+
+            <ToggleButton x:Name="HamburgerMenuButton" Grid.Column="1"
+                          Style="{StaticResource TopNavigationButton}"
+                          shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                          ToolTip="Menú principal" Click="OnHamburgerMenuClick">
+                <materialDesign:PackIcon Kind="Menu" Width="21" Height="21" />
+            </ToggleButton>
+
+            <!-- MenuStrip horizontal y extensible. Para agregar nuevas secciones basta
+                 incorporar otros MenuItem de primer nivel junto a Archivo. -->
+            <Menu x:Name="NavigationMenuStrip" Grid.Column="2" Visibility="Collapsed"
+                  Background="Transparent" Foreground="{DynamicResource MaterialDesignBody}"
+                  shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                  VerticalAlignment="Center" Height="35">
+                <Menu.Resources>
+                    <!-- Sólo los comandos de estos dos desplegables se compactan; los menús
+                         contextuales del resto de DBPilot conservan su diseño actual. -->
+                    <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+                        <Setter Property="Padding" Value="8,4" />
+                    </Style>
+                    <Style TargetType="Separator" BasedOn="{StaticResource {x:Type Separator}}">
+                        <Setter Property="Margin" Value="5,2" />
+                    </Style>
+                </Menu.Resources>
+                <MenuItem x:Name="ScriptFileMenuItem" Header="Archivo"
+                          Style="{StaticResource TitleMenuHeaderStyle}">
+                        <MenuItem Header="Nueva consulta" InputGestureText="Ctrl+N" Click="OnNewScriptMenuClick">
+                            <MenuItem.Icon><materialDesign:PackIcon Kind="FileDocumentPlusOutline" Width="16" Height="16" /></MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="Abrir..." InputGestureText="Ctrl+O" Click="OnOpenScriptMenuClick">
+                            <MenuItem.Icon><materialDesign:PackIcon Kind="FolderOpenOutline" Width="16" Height="16" /></MenuItem.Icon>
+                        </MenuItem>
+                        <Separator />
+                        <MenuItem Header="Guardar" InputGestureText="Ctrl+S" Click="OnSaveScriptMenuClick">
+                            <MenuItem.Icon><materialDesign:PackIcon Kind="ContentSaveOutline" Width="16" Height="16" /></MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="Guardar como..." InputGestureText="Ctrl+Shift+S" Click="OnSaveScriptAsMenuClick">
+                            <MenuItem.Icon><materialDesign:PackIcon Kind="ContentSaveEditOutline" Width="16" Height="16" /></MenuItem.Icon>
+                        </MenuItem>
+                        <Separator />
+                        <MenuItem x:Name="RecentScriptsMenuItem" Header="Archivos recientes"
+                                  SubmenuOpened="OnRecentScriptsSubmenuOpened">
+                            <MenuItem.Icon><materialDesign:PackIcon Kind="History" Width="16" Height="16" /></MenuItem.Icon>
+                        </MenuItem>
+                </MenuItem>
+                <MenuItem x:Name="EngineeringMenuItem" Header="Herramientas"
+                          Style="{StaticResource TitleMenuHeaderStyle}">
+                    <MenuItem Header="Validar SQL" Click="OnValidateSqlClick"
+                              ToolTip="Valida el script activo contra el catálogo PostgreSQL">
+                        <MenuItem.Icon>
+                            <materialDesign:PackIcon Kind="ShieldCheckOutline" Width="16" Height="16" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="Historial SQL" Click="OnToggleQueryHistoryClick"
+                              ToolTip="Abrir historial, favoritos y reejecución de consultas">
+                        <MenuItem.Icon>
+                            <materialDesign:PackIcon Kind="History" Width="16" Height="16" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <Separator />
+                    <MenuItem Header="Estado del servidor" Click="OnServerStatusClick"
+                              ToolTip="Ver sesiones, bloqueos y estadísticas del servidor">
+                        <MenuItem.Icon>
+                            <materialDesign:PackIcon Kind="ServerNetwork" Width="16" Height="16" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="Usuarios y roles" Click="OnUserManagerClick"
+                              ToolTip="Administrar roles y privilegios PostgreSQL">
+                        <MenuItem.Icon>
+                            <materialDesign:PackIcon Kind="AccountGroupOutline" Width="16" Height="16" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="Configuración" Click="OnSettingsClick"
+                              ToolTip="Configuración general, editor, IA y complementos">
+                        <MenuItem.Icon>
+                            <materialDesign:PackIcon Kind="CogOutline" Width="16" Height="16" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <Separator />
+                    <MenuItem Header="Ingeniería PostgreSQL"
+                              Command="{Binding ActiveDocument.OpenEngineeringToolsCommand}"
+                              Click="OnEngineeringMenuClick"
+                              ToolTip="Búsqueda global, refactorización, depuración PL/pgSQL, constructor visual y comparación">
+                        <MenuItem.Icon>
+                            <materialDesign:PackIcon Kind="Tools" Width="16" Height="16" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                </MenuItem>
+                <MenuItem x:Name="HelpMenuItem" Header="Ayuda"
+                          Style="{StaticResource TitleMenuHeaderStyle}">
+                    <MenuItem Header="Acerca de DBexa" Click="OnAboutDbPilotClick"
+                              ToolTip="Versión, licencia y derechos de autor">
+                        <MenuItem.Icon>
+                            <materialDesign:PackIcon Kind="InformationOutline" Width="16" Height="16" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                </MenuItem>
+            </Menu>
+
+                <StackPanel Grid.Column="4" Orientation="Horizontal"
+                            shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button Style="{StaticResource TitleBarButton}" ToolTip="Minimizar"
+                            Click="OnMinimizeWindowClick">
+                        <materialDesign:PackIcon Kind="WindowMinimize" Width="13" Height="13" />
+                    </Button>
+                    <Button Style="{StaticResource TitleBarButton}" ToolTip="Maximizar o restaurar"
+                            Click="OnMaximizeRestoreWindowClick">
+                        <materialDesign:PackIcon Width="13" Height="13">
+                            <materialDesign:PackIcon.Style>
+                                <Style TargetType="materialDesign:PackIcon">
+                                    <Setter Property="Kind" Value="WindowMaximize" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType={x:Type mah:MetroWindow}}, Path=WindowState}"
+                                                     Value="Maximized">
+                                            <Setter Property="Kind" Value="WindowRestore" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </materialDesign:PackIcon.Style>
+                        </materialDesign:PackIcon>
+                    </Button>
+                    <Button Style="{StaticResource TitleBarCloseButton}" ToolTip="Cerrar"
+                            Click="OnCloseWindowClick">
+                        <materialDesign:PackIcon Kind="Close" Width="15" Height="15" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="1" Background="{DynamicResource MaterialDesignCardBackground}"
+                BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="0,0,0,1">
+        <ToolBar Background="Transparent" BorderThickness="0" Height="38" Padding="3,0">
+            <Button Style="{StaticResource MainToolbarButton}" Click="OnNewConnectionClick" ToolTip="New Connection"
+                    Visibility="{Binding ToolbarOptions.ShowNewConnection, RelativeSource={RelativeSource AncestorType={x:Type local:MainWindow}}, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon Kind="DatabasePlus" Width="16" Height="16" Margin="0,0,4,0" />
+                    <TextBlock Text="New Connection" />
+                </StackPanel>
+            </Button>
+            <Separator Style="{StaticResource MainToolbarSeparator}" />
+            <Button Style="{StaticResource MainToolbarButton}" Command="{Binding NewQueryCommand}" ToolTip="New Query"
+                    Visibility="{Binding ToolbarOptions.ShowNewQuery, RelativeSource={RelativeSource AncestorType={x:Type local:MainWindow}}, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="codetags" Width="16" Height="16" Margin="0,0,4,0" />
+                    <TextBlock Text="New Query" />
+                </StackPanel>
+            </Button>
+            <Button Style="{StaticResource MainToolbarButton}" Click="OnOpenScriptMenuClick" ToolTip="Abrir script SQL (Ctrl+O)"
+                    Visibility="{Binding ToolbarOptions.ShowOpen, RelativeSource={RelativeSource AncestorType={x:Type local:MainWindow}}, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon Kind="FolderOpenOutline" Width="16" Height="16" Margin="0,0,4,0" />
+                    <TextBlock Text="Abrir" />
+                </StackPanel>
+            </Button>
+            <Button Style="{StaticResource MainToolbarButton}" Click="OnSaveScriptMenuClick" ToolTip="Guardar script SQL (Ctrl+S)"
+                    Visibility="{Binding ToolbarOptions.ShowSave, RelativeSource={RelativeSource AncestorType={x:Type local:MainWindow}}, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon Kind="ContentSaveOutline" Width="16" Height="16" Margin="0,0,4,0" />
+                    <TextBlock Text="Guardar" />
+                </StackPanel>
+            </Button>
+            <Separator Style="{StaticResource MainToolbarSeparator}" />
+            <Button Style="{StaticResource MainToolbarButton}" Click="OnExecuteClick" ToolTip="Execute (F5)"
+                    Visibility="{Binding ToolbarOptions.ShowExecute, RelativeSource={RelativeSource AncestorType={x:Type local:MainWindow}}, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon Kind="Play" Width="16" Height="16" Margin="0,0,4,0" Foreground="LimeGreen" />
+                    <TextBlock Text="Execute" />
+                </StackPanel>
+            </Button>
+            <Button Style="{StaticResource MainToolbarButton}" Click="OnExplainAnalyzeClick" ToolTip="EXPLAIN ANALYZE de la consulta actual o selección"
+                    Visibility="{Binding ToolbarOptions.ShowExplain, RelativeSource={RelativeSource AncestorType={x:Type local:MainWindow}}, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon Kind="ChartBarStacked" Width="16" Height="16" Margin="0,0,4,0" />
+                    <TextBlock Text="Explain" />
+                </StackPanel>
+            </Button>
+            <Button Style="{StaticResource MainToolbarButton}" Click="OnValidateSqlClick" ToolTip="Validar SQL contra el catálogo PostgreSQL"
+                    Visibility="{Binding ToolbarOptions.ShowValidate, RelativeSource={RelativeSource AncestorType={x:Type local:MainWindow}}, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon Kind="ShieldCheckOutline" Width="16" Height="16" Margin="0,0,4,0" />
+                    <TextBlock Text="Validar" />
+                </StackPanel>
+            </Button>
+            <Button Style="{StaticResource MainToolbarButton}" Click="OnCancelExecutionClick" ToolTip="Detener ejecución, análisis o preparación de la grilla"
+                    Visibility="{Binding ToolbarOptions.ShowStop, RelativeSource={RelativeSource AncestorType={x:Type local:MainWindow}}, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon Kind="StopCircleOutline" Width="16" Height="16" Margin="0,0,4,0" Foreground="OrangeRed" />
+                    <TextBlock Text="Detener" />
+                </StackPanel>
+            </Button>
+            <Separator Style="{StaticResource MainToolbarSeparator}" />
+            <Button Style="{StaticResource MainToolbarButton}" Click="OnToggleQueryHistoryClick" ToolTip="Abrir historial y favoritos SQL"
+                    Visibility="{Binding ToolbarOptions.ShowHistory, RelativeSource={RelativeSource AncestorType={x:Type local:MainWindow}}, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon Kind="History" Width="16" Height="16" Margin="0,0,4,0" />
+                    <TextBlock Text="Historial" />
+                </StackPanel>
+            </Button>
+            <Button Style="{StaticResource MainToolbarButton}" Click="OnServerStatusClick" ToolTip="Ver sesiones, bloqueos y estadísticas del servidor activo"
+                    Visibility="{Binding ToolbarOptions.ShowServerStatus, RelativeSource={RelativeSource AncestorType={x:Type local:MainWindow}}, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon Kind="ServerNetwork" Width="16" Height="16" Margin="0,0,4,0" />
+                    <TextBlock Text="Estado del servidor" />
+                </StackPanel>
+            </Button>
+            <Button Style="{StaticResource MainToolbarButton}" Click="OnUserManagerClick" ToolTip="Administrar usuarios y roles PostgreSQL"
+                    Visibility="{Binding ToolbarOptions.ShowUserManager, RelativeSource={RelativeSource AncestorType={x:Type local:MainWindow}}, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon Kind="AccountGroupOutline" Width="16" Height="16" Margin="0,0,4,0" />
+                    <TextBlock Text="Usuarios y roles" />
+                </StackPanel>
+            </Button>
+            <Separator Style="{StaticResource MainToolbarSeparator}" />
+            <Button Style="{StaticResource MainToolbarButton}" Command="{Binding ObjectExplorer.RefreshCommand}" ToolTip="Refresh Object Explorer"
+                    Visibility="{Binding ToolbarOptions.ShowRefreshExplorer, RelativeSource={RelativeSource AncestorType={x:Type local:MainWindow}}, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon Kind="Refresh" Width="16" Height="16" Margin="0,0,4,0" />
+                    <TextBlock Text="Refresh Explorer" />
+                </StackPanel>
+            </Button>
+        </ToolBar>
+        </Border>
+
+        <xcad:DockingManager x:Name="DockManager" Grid.Row="2">
+            <xcad:LayoutRoot>
+                <xcad:LayoutPanel Orientation="Horizontal">
+                    <xcad:LayoutAnchorablePane DockWidth="280">
+                        <xcad:LayoutAnchorable x:Name="ObjectExplorerAnchorable"
+                                               Title="Object Explorer" CanClose="False" CanAutoHide="True">
+                            <views:ObjectExplorerView x:Name="ObjectExplorerViewControl" />
+                        </xcad:LayoutAnchorable>
+                        <xcad:LayoutAnchorable x:Name="QueryHistoryAnchorable"
+                                               Title="Historial SQL" CanClose="False" CanAutoHide="True">
+                            <views:QueryHistoryView x:Name="QueryHistoryViewControl" />
+                        </xcad:LayoutAnchorable>
+                    </xcad:LayoutAnchorablePane>
+
+                    <xcad:LayoutPanel Orientation="Vertical">
+                        <xcad:LayoutDocumentPane x:Name="DocumentPane" />
+
+                        <xcad:LayoutAnchorablePane DockHeight="260" DockMinHeight="120">
+                            <xcad:LayoutAnchorable x:Name="ResultsAnchorable"
+                                                   Title="Results" CanClose="False" CanAutoHide="True">
+                                <views:ResultsView x:Name="ResultsViewControl" />
+                            </xcad:LayoutAnchorable>
+                        </xcad:LayoutAnchorablePane>
+                    </xcad:LayoutPanel>
+
+                    <xcad:LayoutAnchorablePane DockWidth="365" DockMinWidth="280">
+                        <xcad:LayoutAnchorable x:Name="AiAssistantAnchorable"
+                                               Title="Asistente de IA" CanClose="False" CanAutoHide="True">
+                            <views:SqlAssistantView x:Name="AiAssistantViewControl" />
+                        </xcad:LayoutAnchorable>
+                    </xcad:LayoutAnchorablePane>
+                </xcad:LayoutPanel>
+            </xcad:LayoutRoot>
+        </xcad:DockingManager>
+
+        <!-- ── ToolBar inferior (pill) ──────────────────────────────────────── -->
+        <Grid Grid.Row="3" Margin="0,8,0,14">
+            <Border HorizontalAlignment="Center" VerticalAlignment="Center"
+                    Background="{DynamicResource MaterialDesignCardBackground}"
+                    BorderBrush="{DynamicResource MaterialDesignDivider}"
+                    BorderThickness="1" CornerRadius="26" Padding="6"
+                    SnapsToDevicePixels="True">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="24" ShadowDepth="3" Opacity="0.45"
+                                      Color="Black" Direction="270" />
+                </Border.Effect>
+                <StackPanel Orientation="Horizontal">
+                    <!-- Editor SQL / modo código -->
+                    <Button Style="{StaticResource PillIconButton}"
+                            ToolTip="Editor SQL — nueva consulta"
+                            Command="{Binding NewQueryCommand}">
+                        <materialDesign:PackIcon Kind="codetags" Width="20" Height="20" />
+                    </Button>
+
+                    <!-- Restaurar el panel inferior aunque haya sido ocultado desde AvalonDock. -->
+                    <Button x:Name="ShowResultsButton"
+                            Style="{StaticResource PillIconButton}"
+                            ToolTip="Mostrar panel de Resultados"
+                            Click="OnShowResultsClick">
+                        <materialDesign:PackIcon Kind="TableLarge" Width="20" Height="20" />
+                    </Button>
+
+                    <Rectangle Width="1" Height="22" Margin="7,0"
+                               Fill="{DynamicResource MaterialDesignDivider}" />
+
+                    <!-- Asistente de IA (resaltado: función activa) -->
+                    <Button x:Name="AiButton" Style="{StaticResource PillAiButton}"
+                            ToolTip="Asistente de IA"
+                            Click="OnAiAssistantClick">
+                        <materialDesign:PackIcon Kind="Sparkles" Width="22" Height="22" Foreground="White" />
+                    </Button>
+
+                    <Rectangle Width="1" Height="22" Margin="7,0"
+                               Fill="{DynamicResource MaterialDesignDivider}" />
+
+                    <!-- Mostrar / ocultar explorador de base de datos -->
+                    <Button Style="{StaticResource PillIconButton}"
+                            ToolTip="Mostrar / ocultar explorador"
+                            Click="OnToggleExplorerClick">
+                        <materialDesign:PackIcon Kind="DatabaseOutline" Width="20" Height="20" />
+                    </Button>
+
+                    <!-- Configuración centralizada de ejecución y transacciones -->
+                    <Button Style="{StaticResource PillIconButton}"
+                            ToolTip="Configuración general, apariencia, ejecución y transacciones"
+                            Click="OnSettingsClick">
+                        <materialDesign:PackIcon Kind="CogOutline" Width="20" Height="20" />
+                    </Button>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</mah:MetroWindow>

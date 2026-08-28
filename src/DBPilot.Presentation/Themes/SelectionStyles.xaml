@@ -1,0 +1,492 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:avalonEdit="http://icsharpcode.net/sharpdevelop/avalonedit">
+
+    <!--
+        App-wide selection/focus feedback (dt.txt): TabControl, DataGrid and TreeView all paint
+        with native, theme-blind chrome (white backgrounds, SystemColors borders) unless given
+        an explicit style, so every one of them needs a real fix here rather than per-view
+        patches. These are intentionally TargetType-only (no x:Key) so they apply to every
+        instance app-wide automatically - that's what keeps Object Explorer, Results and the
+        table editor consistent with each other.
+
+        Grid/Explorer design standard: every grid-related hover/focus/selection state
+        (cells, headers, rows, the TreeView and its context menus/filter controls) shares
+        one accent - GridAccentBrush/OnGridAccentBrush (DarkPalette.xaml, #214283) - rather
+        than the general-purpose PrimaryHueMidBrush used elsewhere in the app.
+    -->
+
+    <!-- DataGridCell editing TextBox: mirrors DataGridColumnStyling.BuildTextEditTemplate
+         (DataEditorView/Results). Pure Stretch fills the cell through DataGridCellStyle's
+         ClipToBounds template - no Width/Height bindings to the cell's ActualWidth/ActualHeight,
+         which overshot during layout passes and made the editor bleed past the cell edges (the
+         Constraints grid "desbordamiento"). The x:Key bypasses the app-wide implicit TextBox
+         style (ControlStyles.xaml) and its IsKeyboardFocusWithin trigger that paints over BorderBrush. -->
+    <Style x:Key="GridCellEditTextBoxStyle" TargetType="TextBox">
+        <Setter Property="Background" Value="{DynamicResource MaterialDesignChipBackground}" />
+        <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource MaterialDesignBody}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource GridAccentBrush}" />
+        <Setter Property="FontFamily" Value="{DynamicResource MaterialDesignFont}" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Padding" Value="4,2,4,2" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GridAccentBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+
+    <!-- DataGridCell: given its own x:Key (rather than only being set inline via the DataGrid
+         Style's CellStyle setter) so per-column CellStyle overrides elsewhere (e.g. TableEditorView's
+         Length/Precision/Scale columns, which need their own IsLengthApplicable-style trigger) can
+         BasedOn it directly - referencing "{x:Type DataGridCell}" doesn't work here since this was
+         never registered under that key, so those columns were silently falling back to the
+         OS-default cell template. -->
+    <Style x:Key="DataGridCellStyle" TargetType="DataGridCell">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <!-- Explicit template: the stock DataGridCell template ignores Padding entirely, so
+             without this the IsEditing Padding=0 below (and the 8,4 display padding) would have
+             no visual effect and the editing control could never align to the cell edges. Here
+             the ContentPresenter is wrapped in a Border whose Padding is template-bound, so the
+             cell's Padding genuinely controls the inset around its content. -->
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="DataGridCell">
+                    <!-- ClipToBounds: a plain Border does NOT clip an oversized child by default in
+                         WPF (only CornerRadius-driven clipping does) - without this, an editing
+                         control whose desired size exceeds the cell (e.g. a TextBox's internal
+                         ScrollViewer measuring its content before the cell's final size settles)
+                         visibly bleeds past this cell's edges instead of being contained by it. -->
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            Padding="{TemplateBinding Padding}"
+                            ClipToBounds="True"
+                            SnapsToDevicePixels="True">
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource GridAccentBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource OnGridAccentBrush}" />
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Background" Value="{DynamicResource GridAccentBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource OnGridAccentBrush}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="BorderBrush" Value="{DynamicResource GridAccentBrush}" />
+            </Trigger>
+            <!-- While editing, the editing control supplies its own full-bleed #214283 focus
+                 border (GridCellEditTextBoxStyle) and stretches edge-to-edge - the cell's own
+                 padding/border must collapse to 0 (this trigger is last so it wins over the
+                 IsKeyboardFocusWithin border above), otherwise the editor sits inset inside this
+                 padding instead of occupying 100% of the cell. -->
+            <Trigger Property="IsEditing" Value="True">
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="BorderThickness" Value="0" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- TabControl: the default Aero2 template hardcodes its background instead of using
+         TemplateBinding, so Background alone has no effect - the whole template is replaced. -->
+    <Style TargetType="TabControl">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabControl">
+                    <Grid KeyboardNavigation.TabNavigation="Local" SnapsToDevicePixels="True" Background="Transparent">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <TabPanel x:Name="HeaderPanel" Grid.Row="0" Panel.ZIndex="1" Background="Transparent"
+                                  IsItemsHost="True" KeyboardNavigation.TabIndex="1" />
+                        <Border x:Name="ContentPanel" Grid.Row="1" Background="Transparent" BorderThickness="0"
+                                KeyboardNavigation.TabNavigation="Local"
+                                KeyboardNavigation.DirectionalNavigation="Contained" KeyboardNavigation.TabIndex="2">
+                            <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent"
+                                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- TabItem: background, bottom indicator line and text contrast/weight together mark the
+         active tab; a focus outline of its own covers keyboard navigation. -->
+    <Style TargetType="TabItem">
+        <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Padding" Value="16,10" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabItem">
+                    <Border x:Name="HeaderBorder" Background="Transparent" BorderThickness="1" BorderBrush="Transparent">
+                        <StackPanel>
+                            <ContentPresenter x:Name="ContentSite" ContentSource="Header" Margin="{TemplateBinding Padding}"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <Border x:Name="Indicator" Height="3" Background="Transparent" />
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="HeaderBorder" Property="Background" Value="{DynamicResource MaterialDesignSelection}" />
+                            <Setter TargetName="Indicator" Property="Background" Value="{DynamicResource PrimaryHueMidBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource PrimaryHueMidBrush}" />
+                            <Setter Property="FontWeight" Value="Bold" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="HeaderBorder" Property="Background" Value="#14808080" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="HeaderBorder" Property="BorderBrush" Value="{DynamicResource PrimaryHueMidBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.4" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- DataGridRow: same trap as DataGridCellStyle above - this was previously only ever set
+         inline via the DataGrid Style's RowStyle setter, with no real x:Key and no BasedOn, so
+         TableEditorView's EditableRow (a completely separate, BasedOn-less Style assigned as a
+         *local* RowStyle value on those two DataGrids) couldn't inherit it even if it tried, and
+         a local property value beats a TargetType style's setter regardless - those two grids'
+         rows were rendering with the bare framework-default DataGridRow template the entire
+         time, not this one. Explicit Padding/Margin=0 here in case that default template (unlike
+         DataGridCell's, which definitely does) turns out to honor either. -->
+    <Style x:Key="DataGridRowStyle" TargetType="DataGridRow">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="0" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource GridAccentBrush}" />
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Background" Value="{DynamicResource GridAccentBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- DataGrid: same problem as TabControl - native white background/black text regardless
+         of theme unless every brush is pinned. Row, cell and header hover/selection/focus all
+         share GridAccentBrush so the whole grid reads as one consistent surface. -->
+    <Style TargetType="DataGrid">
+        <Setter Property="AutoGenerateColumns" Value="False" />
+        <Setter Property="HeadersVisibility" Value="Column" />
+        <Setter Property="GridLinesVisibility" Value="All" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesignDivider}" />
+        <Setter Property="Background" Value="{DynamicResource MaterialDesignPaper}" />
+        <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+        <Setter Property="RowBackground" Value="{DynamicResource MaterialDesignPaper}" />
+        <Setter Property="AlternatingRowBackground" Value="{DynamicResource MaterialDesignCardBackground}" />
+        <Setter Property="VerticalGridLinesBrush" Value="{DynamicResource MaterialDesignDivider}" />
+        <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource MaterialDesignDivider}" />
+        <Setter Property="RowHeaderWidth" Value="0" />
+        <Setter Property="RowStyle" Value="{StaticResource DataGridRowStyle}" />
+        <Setter Property="CellStyle" Value="{StaticResource DataGridCellStyle}" />
+        <Setter Property="ColumnHeaderStyle">
+            <Setter.Value>
+                <Style TargetType="DataGridColumnHeader">
+                    <Setter Property="Padding" Value="8,8" />
+                    <Setter Property="FontWeight" Value="Normal" />
+                    <Setter Property="HorizontalContentAlignment" Value="Left" />
+                    <Setter Property="BorderThickness" Value="0,0,0,1" />
+                    <Setter Property="Background" Value="{DynamicResource MaterialDesignCardBackground}" />
+                    <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesignDivider}" />
+                    <Style.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Background" Value="{DynamicResource GridAccentBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource OnGridAccentBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter Property="Background" Value="{DynamicResource GridAccentBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource OnGridAccentBrush}" />
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                <Setter Property="BorderBrush" Value="{DynamicResource GridAccentBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- ComboBoxItem: dropdown rows for every ComboBox/SearchableComboBox in the app, including
+         the Data Type picker embedded in the table editor's grid - same accent as the grid itself. -->
+    <Style TargetType="ComboBoxItem">
+        <Setter Property="Padding" Value="8,5" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+        <Style.Triggers>
+            <Trigger Property="IsHighlighted" Value="True">
+                <Setter Property="Background" Value="{DynamicResource GridAccentBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource OnGridAccentBrush}" />
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Background" Value="{DynamicResource GridAccentBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource OnGridAccentBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- ContextMenu/MenuItem: right-click menus on grid rows and tree nodes (e.g. "Properties..."
+         in Object Explorer, the Columns tab's New/Edit/Rename/Drop/... menu) share the same accent
+         as the rest of the grid chrome. Same trap as DataGridCell/TreeViewItem/TabControl above:
+         a plain Setter-only Style with no Template still falls back to the *framework* default
+         ControlTemplate (Aero2), which hardcodes its own icon-gutter/separator/popup-border
+         brushes regardless of the Background/Foreground set here - on the dark palette that shows
+         up as a light, native-looking menu. Both get explicit templates instead. -->
+    <Style TargetType="ContextMenu">
+        <Setter Property="Background" Value="{DynamicResource MaterialDesignCardBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesignDivider}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContextMenu">
+                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" Padding="3"
+                            SnapsToDevicePixels="True">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="14" ShadowDepth="2" Opacity="0.35" Color="Black" />
+                        </Border.Effect>
+                        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- MenuItem: flat top-level items (icon gutter, header, gesture text e.g. "Ins"/"Enter"/"Del")
+         plus a submenu arrow + Popup for items with children (Role=SubmenuHeader, e.g. the Table
+         node's "Generar script"/"Exportar"/"Importar datos") - the Popup reuses the same
+         card/shadow chrome as the top-level ContextMenu above so nested menus look consistent. -->
+    <Style TargetType="MenuItem">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+        <Setter Property="Padding" Value="10,7" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="MenuItem">
+                    <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="4" SnapsToDevicePixels="True">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="28" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="18" />
+                            </Grid.ColumnDefinitions>
+                            <ContentPresenter Grid.Column="0" ContentSource="Icon" Width="16" Height="16"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <ContentPresenter Grid.Column="1" ContentSource="Header" RecognizesAccessKey="True"
+                                              Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="2" Text="{TemplateBinding InputGestureText}" Opacity="0.6"
+                                       Margin="16,0,10,0" VerticalAlignment="Center" />
+                            <Path x:Name="SubmenuArrow" Grid.Column="3" Data="M 0,0 L 4,4 L 0,8 Z"
+                                  Fill="{DynamicResource MaterialDesignBodyLight}" Visibility="Collapsed"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <Popup x:Name="Submenu" Placement="Right" PlacementTarget="{Binding ElementName=Bd}"
+                                   IsOpen="{TemplateBinding IsSubmenuOpen}" AllowsTransparency="True"
+                                   Focusable="False" PopupAnimation="None">
+                                <Border Background="{DynamicResource MaterialDesignCardBackground}"
+                                        BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1"
+                                        CornerRadius="6" Padding="3">
+                                    <Border.Effect>
+                                        <DropShadowEffect BlurRadius="14" ShadowDepth="2" Opacity="0.35" Color="Black" />
+                                    </Border.Effect>
+                                    <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource GridAccentBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource OnGridAccentBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.4" />
+                        </Trigger>
+                        <Trigger Property="Role" Value="SubmenuHeader">
+                            <Setter TargetName="SubmenuArrow" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Separator inside a ContextMenu (e.g. between "Drop Column" and "Duplicate Column"
+         groups): the framework default renders an inset 3D bevel (a light + dark line) meant for
+         a light theme - one flat divider line instead. -->
+    <Style TargetType="Separator">
+        <Setter Property="Background" Value="{DynamicResource MaterialDesignDivider}" />
+        <Setter Property="Margin" Value="6,4" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Separator">
+                    <Border BorderBrush="{TemplateBinding Background}" BorderThickness="0,1,0,0" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- TreeView (Object Explorer): rounded container to read as a single modern panel. -->
+    <Style TargetType="TreeView">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Padding" Value="4" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TreeView">
+                    <Border x:Name="Bd" CornerRadius="8" Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                            Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                        <ScrollViewer Focusable="False" CanContentScroll="False">
+                            <ItemsPresenter />
+                        </ScrollViewer>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource GridAccentBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Expand/collapse glyph used by the TreeViewItem template below - no chrome of its own,
+         just a rotating triangle so it doesn't fight the rounded row background. -->
+    <Style x:Key="ExpandCollapseToggleStyle" TargetType="ToggleButton">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Width" Value="16" />
+        <Setter Property="Height" Value="16" />
+        <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBodyLight}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border Background="Transparent" Width="16" Height="16">
+                        <Path x:Name="Arrow" Data="M 4,2 L 8,6 L 4,10 Z"
+                              Fill="{TemplateBinding Foreground}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Arrow" Property="Data" Value="M 2,4 L 10,4 L 6,8 Z" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- AvalonEdit (SQL editor + table editor script viewer): not a native WPF control, so it
+         doesn't pick up Material/MahApps brushes either, and needs its own focus border. -->
+    <Style TargetType="avalonEdit:TextEditor">
+        <Setter Property="Background" Value="{DynamicResource EditorBackground}" />
+        <Setter Property="Foreground" Value="{DynamicResource EditorForeground}" />
+        <Setter Property="LineNumbersForeground" Value="{DynamicResource EditorLineNumbers}" />
+        <Setter Property="FontFamily" Value="{DynamicResource MaterialDesignFont}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Style.Triggers>
+            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                <Setter Property="BorderBrush" Value="{DynamicResource PrimaryHueMidBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- TreeViewItem (Object Explorer nodes): rounded row chrome with its own expand glyph,
+         so selection/hover get genuine rounded corners instead of the default theme's square
+         "Bd" border (which doesn't expose CornerRadius via TemplateBinding). -->
+    <Style TargetType="TreeViewItem">
+        <Setter Property="Padding" Value="4,3" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TreeViewItem">
+                    <StackPanel>
+                        <Border x:Name="Bd" CornerRadius="6" Background="{TemplateBinding Background}"
+                                Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="16" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <ToggleButton x:Name="Expander" Grid.Column="0" Style="{StaticResource ExpandCollapseToggleStyle}"
+                                              IsChecked="{Binding Path=IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" />
+                                <ContentPresenter x:Name="PART_Header" Grid.Column="1" ContentSource="Header"
+                                                  HorizontalAlignment="Stretch" VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                        <ItemsPresenter x:Name="ItemsHost" Margin="16,0,0,0" />
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsExpanded" Value="False">
+                            <Setter TargetName="ItemsHost" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="HasItems" Value="False">
+                            <Setter TargetName="Expander" Property="Visibility" Value="Hidden" />
+                        </Trigger>
+                        <!-- SourceName="Bd" (not the templated TreeViewItem itself) is required here:
+                             a TreeViewItem's own IsMouseOver bubbles up from every descendant node
+                             (children render inside the parent's own visual tree via ItemsHost), so
+                             keying off the item would light up every ancestor of whatever's hovered.
+                             "Bd" only wraps this row's header, so its IsMouseOver is row-local. -->
+                        <Trigger SourceName="Bd" Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource GridAccentBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource OnGridAccentBrush}" />
+                            <Setter TargetName="Expander" Property="Foreground" Value="{DynamicResource OnGridAccentBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource GridAccentBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource OnGridAccentBrush}" />
+                            <Setter TargetName="Expander" Property="Foreground" Value="{DynamicResource OnGridAccentBrush}" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsSelected" Value="True" />
+                                <Condition Property="IsKeyboardFocusWithin" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource GridAccentBrush}" />
+                            <Setter TargetName="Bd" Property="BorderThickness" Value="1" />
+                        </MultiTrigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBodyLight}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

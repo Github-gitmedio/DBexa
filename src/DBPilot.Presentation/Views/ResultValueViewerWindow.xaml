@@ -1,0 +1,80 @@
+<mah:MetroWindow x:Class="DBPilot.Presentation.Views.ResultValueViewerWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+                 xmlns:avalonEdit="http://icsharpcode.net/sharpdevelop/avalonedit"
+                 xmlns:behaviors="clr-namespace:DBPilot.Presentation.Behaviors"
+                 xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+                 xmlns:converters="clr-namespace:DBPilot.Presentation.Converters"
+                 Title="{Binding Title}" Width="760" Height="590" MinWidth="560" MinHeight="420"
+                 WindowStartupLocation="CenterOwner" ShowMinButton="False" ShowMaxRestoreButton="True"
+                 FontFamily="{DynamicResource MaterialDesignFont}" FontSize="12">
+    <mah:MetroWindow.Resources>
+        <converters:InverseBooleanConverter x:Key="InverseBooleanConverter" />
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    </mah:MetroWindow.Resources>
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Border Padding="10" Margin="0,0,0,8" Background="{DynamicResource MaterialDesignCardBackground}"
+                BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <materialDesign:PackIcon Kind="{Binding KindIcon}" Width="22" Height="22" Margin="0,0,9,0"
+                                         Foreground="{DynamicResource PrimaryHueMidBrush}" />
+                <StackPanel Grid.Column="1">
+                    <TextBlock Text="{Binding KindLabel}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding SecondaryText}" FontSize="10" Opacity="0.72" TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal"
+                            Visibility="{Binding HasBinaryActions, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <Button Command="{Binding LoadBinaryFileCommand}" Margin="8,0,5,0" Padding="9,5"
+                            ToolTip="Cargar archivo en la celda"
+                            Visibility="{Binding IsEditable, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="Import" Width="16" Height="16" Margin="0,0,5,0" />
+                            <TextBlock Text="Importar" />
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding SaveBinaryFileCommand}" Padding="9,5" ToolTip="Guardar contenido en un archivo">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="Export" Width="16" Height="16" Margin="0,0,5,0" />
+                            <TextBlock Text="Exportar" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+        <Grid Grid.Row="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Border MaxHeight="230" MinHeight="120" Margin="0,0,0,8" Padding="8"
+                    Background="{DynamicResource MaterialDesignCardBackground}"
+                    BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1"
+                    Visibility="{Binding HasImagePreview, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <Image Source="{Binding ImagePreview}" Stretch="Uniform" SnapsToDevicePixels="True" />
+            </Border>
+            <avalonEdit:TextEditor x:Name="ValueEditor" Grid.Row="1" ShowLineNumbers="True"
+                                   IsReadOnly="{Binding IsEditable, Converter={StaticResource InverseBooleanConverter}}"
+                                   behaviors:AvalonEditTheme.Apply="True"
+                                   behaviors:AvalonEditBehavior.BindableText="{Binding Text, Mode=TwoWay}" />
+        </Grid>
+        <TextBlock Grid.Row="2" Text="{Binding ValidationError}" Foreground="#F59E0B"
+                   TextWrapping="Wrap" Margin="0,7,0,0" />
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button x:Name="SaveButton" Command="{Binding SaveCommand}" Content="Aplicar a la celda"
+                    MinWidth="130" Margin="0,0,8,0" />
+            <Button Command="{Binding CancelCommand}" Content="Cerrar" MinWidth="90" />
+        </StackPanel>
+    </Grid>
+</mah:MetroWindow>

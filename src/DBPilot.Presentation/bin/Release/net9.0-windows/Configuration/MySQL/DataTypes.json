@@ -1,0 +1,24 @@
+{
+  "databaseEngine": "MySql",
+  "dataTypes": [
+    { "name": "tinyint", "category": "Numeric", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": false, "description": "1-byte integer" },
+    { "name": "smallint", "category": "Numeric", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": false, "description": "2-byte integer" },
+    { "name": "int", "category": "Numeric", "aliases": ["integer"], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": false, "description": "4-byte integer" },
+    { "name": "bigint", "category": "Numeric", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": false, "description": "8-byte integer" },
+    { "name": "decimal", "category": "Numeric", "aliases": ["numeric"], "supportsLength": false, "supportsPrecision": true, "supportsScale": true, "supportsArray": false, "description": "Fixed-point exact value" },
+    { "name": "float", "category": "Numeric", "aliases": [], "supportsLength": false, "supportsPrecision": true, "supportsScale": true, "supportsArray": false, "description": "Single precision floating point" },
+    { "name": "double", "category": "Numeric", "aliases": [], "supportsLength": false, "supportsPrecision": true, "supportsScale": true, "supportsArray": false, "description": "Double precision floating point" },
+    { "name": "char", "category": "Text", "aliases": [], "supportsLength": true, "supportsPrecision": false, "supportsScale": false, "supportsArray": false, "description": "Fixed-length string" },
+    { "name": "varchar", "category": "Text", "aliases": [], "supportsLength": true, "supportsPrecision": false, "supportsScale": false, "supportsArray": false, "description": "Variable-length string" },
+    { "name": "text", "category": "Text", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": false, "description": "Variable-length string, large content" },
+    { "name": "date", "category": "DateTime", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": false, "description": "Calendar date" },
+    { "name": "time", "category": "DateTime", "aliases": [], "supportsLength": false, "supportsPrecision": true, "supportsScale": false, "supportsArray": false, "description": "Time of day" },
+    { "name": "datetime", "category": "DateTime", "aliases": [], "supportsLength": false, "supportsPrecision": true, "supportsScale": false, "supportsArray": false, "description": "Date and time" },
+    { "name": "timestamp", "category": "DateTime", "aliases": [], "supportsLength": false, "supportsPrecision": true, "supportsScale": false, "supportsArray": false, "description": "Auto-updating date and time" },
+    { "name": "boolean", "category": "Boolean", "aliases": ["bool"], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": false, "description": "Alias for tinyint(1)" },
+    { "name": "blob", "category": "Binary", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": false, "description": "Binary large object" },
+    { "name": "json", "category": "JSON", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": false, "description": "JSON document" },
+    { "name": "enum", "category": "Other", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": false, "description": "String enumeration" },
+    { "name": "set", "category": "Other", "aliases": [], "supportsLength": false, "supportsPrecision": false, "supportsScale": false, "supportsArray": false, "description": "String set (multiple values)" }
+  ]
+}

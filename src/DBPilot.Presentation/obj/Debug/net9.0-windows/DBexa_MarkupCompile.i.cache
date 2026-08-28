@@ -1,0 +1,20 @@
+﻿DBexa
+1.0.1.0
+
+winexe
+C#
+.cs
+C:\Users\Chambi\Desktop\Nueva carpeta\src\DBPilot.Presentation\obj\Debug\net9.0-windows\
+DBPilot.Presentation
+none
+false
+TRACE;DEBUG;NET;NET9_0;NETCOREAPP;WINDOWS;WINDOWS7_0;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NET9_0_OR_GREATER;NETCOREAPP1_0_OR_GREATER;NETCOREAPP1_1_OR_GREATER;NETCOREAPP2_0_OR_GREATER;NETCOREAPP2_1_OR_GREATER;NETCOREAPP2_2_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER;WINDOWS7_0_OR_GREATER
+C:\Users\Chambi\Desktop\Nueva carpeta\src\DBPilot.Presentation\App.xaml
+43-925907905
+22-664245375
+1921810461002
+29092481786
+Controls\AdvancedFilterBar.xaml;Controls\CompactPaginator.xaml;Controls\DateTimePicker.xaml;MainWindow.xaml;Themes\ControlStyles.xaml;Themes\DarkPalette.xaml;Themes\DesignTokens.xaml;Themes\LightPalette.xaml;Themes\SelectionStyles.xaml;Views\AboutDialogWindow.xaml;Views\ColumnEditDialogWindow.xaml;Views\ConfirmDialogWindow.xaml;Views\ConnectionDialogWindow.xaml;Views\ConnectionErrorDialogWindow.xaml;Views\ConstraintEditDialogWindow.xaml;Views\DatabaseBackupRestoreWindow.xaml;Views\DatabaseDiagramView.xaml;Views\DatabaseEngineeringWindow.xaml;Views\DataEditorView.xaml;Views\DropTableDialogWindow.xaml;Views\ExecutionOptionsWindow.xaml;Views\ExecutionPlanGraphView.xaml;Views\FilterBuilderWindow.xaml;Views\ObjectExplorerView.xaml;Views\QueryHistoryView.xaml;Views\RenameColumnDialogWindow.xaml;Views\RenameTableDialogWindow.xaml;Views\ReorderColumnsDialogWindow.xaml;Views\ResultsView.xaml;Views\ResultValueViewerWindow.xaml;Views\RoleEditorWindow.xaml;Views\ServerStatusView.xaml;Views\SqlAssistantView.xaml;Views\SqlAttachmentPreviewWindow.xaml;Views\SqlEditorView.xaml;Views\SqlParameterDialogWindow.xaml;Views\TableDependenciesView.xaml;Views\TableEditorView.xaml;Views\TablePermissionsView.xaml;Views\TablePropertiesView.xaml;Views\TableTriggersView.xaml;Views\TextInputDialogWindow.xaml;Views\UserManagerView.xaml;
+
+False
+

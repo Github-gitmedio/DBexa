@@ -1,0 +1,868 @@
+<UserControl x:Class="DBPilot.Presentation.Views.TableEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:avalonEdit="http://icsharpcode.net/sharpdevelop/avalonedit"
+             xmlns:behaviors="clr-namespace:DBPilot.Presentation.Behaviors"
+             xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:converters="clr-namespace:DBPilot.Presentation.Converters"
+             xmlns:domainEnums="clr-namespace:DBPilot.Domain.Enums;assembly=DBPilot.Domain"
+             xmlns:views="clr-namespace:DBPilot.Presentation.Views">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+        <converters:StringToVisibilityConverter x:Key="StringToVisibilityConverter" />
+        <converters:ConstraintTypeToIconConverter x:Key="ConstraintTypeToIconConverter" />
+
+        <!-- TabControl/TabItem/DataGrid theming now lives in Themes/SelectionStyles.xaml
+             (App.xaml) so every view shares the exact same look - only view-specific bits
+             (buttons, row deletion dimming) stay local. -->
+        <!-- Fallback local para que esta vista pueda construirse de forma aislada (por ejemplo,
+             en una pestaña desacoplada o una prueba WPF). BasedOn requiere resolver el recurso
+             durante el parseo del XAML y Application.Resources aún puede no estar disponible en
+             ese momento. Conserva exactamente la semántica visual del estilo global homónimo. -->
+        <Style x:Key="DataGridRowStyle" TargetType="DataGridRow">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource GridAccentBrush}" />
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource GridAccentBrush}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="ActionButton" TargetType="Button">
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style x:Key="RowIconButton" TargetType="Button">
+            <Setter Property="Padding" Value="4" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style x:Key="EditableRow" TargetType="DataGridRow" BasedOn="{StaticResource DataGridRowStyle}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsMarkedForDeletion}" Value="True">
+                    <Setter Property="Opacity" Value="0.4" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="ConstraintTypeIconStyle" TargetType="materialDesign:PackIcon">
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBodyLight}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Type}" Value="{x:Static domainEnums:ConstraintType.PrimaryKey}">
+                    <Setter Property="Foreground" Value="#D4AF37" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Type}" Value="{x:Static domainEnums:ConstraintType.ForeignKey}">
+                    <Setter Property="Foreground" Value="#168C84" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Type}" Value="{x:Static domainEnums:ConstraintType.Unique}">
+                    <Setter Property="Foreground" Value="#214283" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Type}" Value="{x:Static domainEnums:ConstraintType.Check}">
+                    <Setter Property="Foreground" Value="#6B5DD3" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Type}" Value="{x:Static domainEnums:ConstraintType.NotNull}">
+                    <Setter Property="Foreground" Value="#5B7184" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid x:Name="TableEditorRoot" Background="{DynamicResource MaterialDesignPaper}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <materialDesign:ColorZone Grid.Row="0" Mode="PrimaryMid" Padding="16,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <materialDesign:PackIcon Grid.Column="0" Kind="TableLarge" Width="28" Height="28" VerticalAlignment="Center" />
+
+                <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                    <TextBlock FontSize="16" FontWeight="Bold" Text="{Binding TableName}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsNewTable}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <TextBox FontSize="16" FontWeight="Bold" Background="Transparent" BorderThickness="0" Padding="0"
+                             Text="{Binding TableName, UpdateSourceTrigger=PropertyChanged}"
+                             materialDesign:HintAssist.Hint="Nombre de la tabla"
+                             Visibility="{Binding IsNewTable, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                    <TextBlock FontSize="12" Opacity="0.75" Text="{Binding Schema, StringFormat='schema: {0}'}" />
+                </StackPanel>
+
+                <mah:ProgressRing Grid.Column="2" Width="20" Height="20" Margin="0,0,12,0"
+                                  IsActive="{Binding IsLoading}" Visibility="{Binding IsLoading, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+                <Button Grid.Column="3" Style="{StaticResource ActionButton}" Command="{Binding SaveChangesCommand}"
+                        ToolTip="Guardar todos los cambios (columnas y restricciones): genera el script DDL para revisión y ejecución">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="ContentSaveOutline" Width="20" Height="20" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        <TextBlock Text="Guardar" />
+                    </StackPanel>
+                </Button>
+
+                <Button Grid.Column="4" Style="{StaticResource ActionButton}" Command="{Binding RefreshCommand}" ToolTip="Reload from database">
+                    <materialDesign:PackIcon Kind="Refresh" Width="20" Height="20" />
+                </Button>
+            </Grid>
+        </materialDesign:ColorZone>
+
+        <TabControl Grid.Row="1" Margin="0" SelectedIndex="{Binding SelectedTabIndex}">
+            <!-- 1. Columns -->
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="TableColumn" Width="16" Height="16" Margin="0,0,6,0" />
+                        <TextBlock Text="Columns" />
+                    </StackPanel>
+                </TabItem.Header>
+                <Grid Margin="12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+                        <Button Style="{StaticResource ActionButton}" Command="{Binding AddColumnCommand}" ToolTip="Add a new column">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="Plus" Width="16" Height="16" Margin="0,0,4,0" />
+                                <TextBlock Text="Add Column" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource ActionButton}" Command="{Binding GenerateColumnScriptCommand}" ToolTip="Generate ALTER TABLE statements for the changes below">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="ScriptTextOutline" Width="16" Height="16" Margin="0,0,4,0" />
+                                <TextBlock Text="Generate DDL" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+
+                    <materialDesign:Card Grid.Row="1" Padding="0">
+                        <!-- Read-only summary list - creation/edit/deletion all go through
+                             ColumnEditDialogWindow now (AddColumnCommand/EditColumnCommand on
+                             TableEditorViewModel) instead of inline cell editing, since the
+                             Length/Precision/Scale fields are interdependent on Data Type and a
+                             form fits that better than a grid. -->
+                        <DataGrid x:Name="ColumnsGrid" ItemsSource="{Binding Columns}" IsReadOnly="True"
+                                  CanUserAddRows="False" CanUserDeleteRows="False"
+                                  PreviewKeyDown="OnColumnsGridPreviewKeyDown" MouseDoubleClick="OnColumnsGridMouseDoubleClick">
+                            <!-- Shadows the app's general PrimaryHueMidBrush so the Unique
+                                 diamond icon below matches the grid design standard (#214283). -->
+                            <DataGrid.Resources>
+                                <SolidColorBrush x:Key="PrimaryHueMidBrush" Color="#214283" />
+                                <!-- Defined as a plain keyed resource (not inline inside RowStyle's
+                                     Setter.Value) because elements inside a <Style> never get
+                                     wired into this file's IComponentConnector - Click handlers
+                                     on MenuItems there silently fail to compile. As a standalone
+                                     resource it's a normal part of this XAML file's tree, so
+                                     Click="..." below works, and MenuItem.DataContext still
+                                     resolves to the right-clicked row (ContextMenu inherits
+                                     DataContext from its PlacementTarget) for the Header bindings. -->
+                                <ContextMenu x:Key="ColumnRowContextMenu">
+                                    <MenuItem Header="New Column..." InputGestureText="Ins" Click="OnNewColumnClick" />
+                                    <MenuItem Header="{Binding Name, StringFormat='Edit Column \'{0}\'...'}" InputGestureText="Enter" Click="OnEditColumnClick" />
+                                    <MenuItem Header="{Binding Name, StringFormat='Rename Column \'{0}\'...'}" Click="OnRenameColumnClick" />
+                                    <MenuItem Header="{Binding Name, StringFormat='Drop Column \'{0}\''}" InputGestureText="Del" Click="OnDropColumnClick" />
+                                    <Separator />
+                                     <MenuItem Header="Duplicate Column" Click="OnDuplicateColumnClick" />
+                                     <MenuItem Header="Reorder Columns" Click="OnReorderColumnsClick" />
+                                     <MenuItem Header="Ver constraint asociado" Click="OnNavigateColumnConstraintClick" />
+                                    <Separator />
+                                    <MenuItem Header="Copy List of Column Names to Clipboard" Click="OnCopyColumnNamesClick" />
+                                    <MenuItem Header="Export List..." Click="OnExportColumnListClick" />
+                                </ContextMenu>
+                            </DataGrid.Resources>
+                            <DataGrid.RowStyle>
+                                <Style TargetType="DataGridRow" BasedOn="{StaticResource DataGridRowStyle}">
+                                    <Setter Property="ContextMenu" Value="{StaticResource ColumnRowContextMenu}" />
+                                </Style>
+                            </DataGrid.RowStyle>
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="Nombre" Width="Auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Kind="Key" Width="14" Height="14" Margin="0,0,4,0" VerticalAlignment="Center"
+                                                                          Foreground="#D4AF37" ToolTip="Primary Key"
+                                                                          Visibility="{Binding IsPrimaryKey, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                                <materialDesign:PackIcon Kind="KeyChain" Width="14" Height="14" Margin="0,0,4,0" VerticalAlignment="Center"
+                                                                          Foreground="#168C84" ToolTip="{Binding ForeignKeyTooltip}"
+                                                                          Visibility="{Binding IsForeignKey, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                                <materialDesign:PackIcon Kind="DiamondOutline" Width="13" Height="13" Margin="0,0,4,0" VerticalAlignment="Center"
+                                                                          Foreground="{DynamicResource PrimaryHueMidBrush}" ToolTip="Unique"
+                                                                          Visibility="{Binding IsUnique, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="Data Type" Width="Auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding DataType}" VerticalAlignment="Center" ToolTip="{Binding DataTypeDescription}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="Length" Width="Auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding MaxLength}" VerticalAlignment="Center">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsLengthApplicable}" Value="False">
+                                                                <Setter Property="Opacity" Value="0.35" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="Precision" Width="Auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding NumericPrecision}" VerticalAlignment="Center">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsPrecisionApplicable}" Value="False">
+                                                                <Setter Property="Opacity" Value="0.35" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="Scale" Width="Auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding NumericScale}" VerticalAlignment="Center">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsScaleApplicable}" Value="False">
+                                                                <Setter Property="Opacity" Value="0.35" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridCheckBoxColumn Header="Null" Binding="{Binding IsNullable}" Width="Auto" IsReadOnly="True" />
+                                <DataGridTemplateColumn Header="Default" Width="Auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding DefaultValue}" VerticalAlignment="Center" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridCheckBoxColumn Header="Identity" Binding="{Binding IsIdentity}" Width="Auto" IsReadOnly="True" />
+                                <DataGridCheckBoxColumn Header="PK" Binding="{Binding IsPrimaryKey}" Width="Auto" IsReadOnly="True" />
+                                 <DataGridTemplateColumn Header="Comment" Width="Auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Comment}" VerticalAlignment="Center" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                 </DataGridTemplateColumn>
+                                 <DataGridTemplateColumn Header="Constraint" Width="78">
+                                     <DataGridTemplateColumn.CellTemplate>
+                                         <DataTemplate>
+                                             <Button Style="{StaticResource RowIconButton}" ToolTip="Ir al constraint asociado"
+                                                     Command="{Binding DataContext.NavigateColumnConstraintCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                     CommandParameter="{Binding}">
+                                                 <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="LinkVariant" Width="14" Height="14" Margin="0,0,4,0"/><TextBlock Text="Ver"/></StackPanel>
+                                             </Button>
+                                         </DataTemplate>
+                                     </DataGridTemplateColumn.CellTemplate>
+                                 </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </materialDesign:Card>
+                </Grid>
+            </TabItem>
+
+            <!-- 2. Properties -->
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="InformationOutline" Width="16" Height="16" Margin="0,0,6,0" />
+                        <TextBlock Text="Properties" />
+                    </StackPanel>
+                </TabItem.Header>
+                <!-- Panel de solo lectura; comparte el DataContext (TableEditorViewModel). -->
+                <views:TablePropertiesView />
+            </TabItem>
+
+            <!-- 3. Constraints -->
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="KeyChain" Width="16" Height="16" Margin="0,0,6,0" />
+                        <TextBlock Text="Constraints" />
+                    </StackPanel>
+                </TabItem.Header>
+                <Grid Margin="12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="3*" MinHeight="230" />
+                        <RowDefinition Height="5" />
+                        <RowDefinition Height="2*" MinHeight="170" />
+                    </Grid.RowDefinitions>
+
+                    <UniformGrid Grid.Row="0" Rows="1" Margin="0,0,0,8">
+                        <materialDesign:Card Padding="9,6" Margin="0,0,5,0"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Key" Foreground="#D4AF37" Width="15" Height="15" Margin="0,0,5,0"/><TextBlock Text="{Binding PrimaryKeyConstraintCount, StringFormat='PK  {0}'}" FontWeight="SemiBold"/></StackPanel></materialDesign:Card>
+                        <materialDesign:Card Padding="9,6" Margin="0,0,5,0"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="KeyChain" Foreground="#168C84" Width="15" Height="15" Margin="0,0,5,0"/><TextBlock Text="{Binding ForeignKeyConstraintCount, StringFormat='FK  {0}'}" FontWeight="SemiBold"/></StackPanel></materialDesign:Card>
+                        <materialDesign:Card Padding="9,6" Margin="0,0,5,0"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="DiamondOutline" Foreground="#214283" Width="15" Height="15" Margin="0,0,5,0"/><TextBlock Text="{Binding UniqueConstraintCount, StringFormat='UNIQUE  {0}'}" FontWeight="SemiBold"/></StackPanel></materialDesign:Card>
+                        <materialDesign:Card Padding="9,6" Margin="0,0,5,0"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="CheckDecagramOutline" Foreground="#6B5DD3" Width="15" Height="15" Margin="0,0,5,0"/><TextBlock Text="{Binding CheckConstraintCount, StringFormat='CHECK  {0}'}" FontWeight="SemiBold"/></StackPanel></materialDesign:Card>
+                        <materialDesign:Card Padding="9,6" Margin="0,0,5,0"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="NullOff" Foreground="#5B7184" Width="15" Height="15" Margin="0,0,5,0"/><TextBlock Text="{Binding NotNullConstraintCount, StringFormat='NOT NULL  {0}'}" FontWeight="SemiBold"/></StackPanel></materialDesign:Card>
+                        <materialDesign:Card Padding="9,6"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="AlertOutline" Foreground="#D97706" Width="15" Height="15" Margin="0,0,5,0"/><TextBlock Text="{Binding ConstraintProblemCount, StringFormat='Problemas  {0}'}" FontWeight="SemiBold"/></StackPanel></materialDesign:Card>
+                    </UniformGrid>
+
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
+                        <Button Style="{StaticResource ActionButton}" Command="{Binding AddConstraintCommand}" ToolTip="Crear PK, FK, UNIQUE, CHECK o NOT NULL">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="Plus" Width="16" Height="16" Margin="0,0,4,0" />
+                                <TextBlock Text="Nueva" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource ActionButton}" Command="{Binding EditSelectedConstraintCommand}" ToolTip="Editar la restricción seleccionada"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="PencilOutline" Width="16" Height="16" Margin="0,0,4,0"/><TextBlock Text="Editar"/></StackPanel></Button>
+                        <Button Style="{StaticResource ActionButton}" Command="{Binding DeleteSelectedConstraintCommand}" ToolTip="Eliminar la restricción seleccionada"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="DeleteOutline" Foreground="#C53030" Width="16" Height="16" Margin="0,0,4,0"/><TextBlock Text="Eliminar"/></StackPanel></Button>
+                        <Rectangle Width="1" Height="20" Fill="{DynamicResource MaterialDesignDivider}" Margin="4,0,10,0"/>
+                        <Button Style="{StaticResource ActionButton}" Command="{Binding InspectSelectedConstraintCommand}" ToolTip="Comprobar los datos existentes"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="ShieldSearch" Width="16" Height="16" Margin="0,0,4,0"/><TextBlock Text="Inspeccionar"/></StackPanel></Button>
+                        <Button Style="{StaticResource ActionButton}" Command="{Binding ValidateSelectedConstraintCommand}" ToolTip="VALIDATE CONSTRAINT"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="ShieldCheckOutline" Foreground="#2E7D32" Width="16" Height="16" Margin="0,0,4,0"/><TextBlock Text="Validar"/></StackPanel></Button>
+                        <Button Style="{StaticResource ActionButton}" Command="{Binding GenerateConstraintScriptCommand}" ToolTip="Abrir DDL pendiente en el editor SQL">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="ScriptTextOutline" Width="16" Height="16" Margin="0,0,4,0" />
+                                <TextBlock Text="Generar DDL" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource ActionButton}" Command="{Binding SaveChangesCommand}" ToolTip="Aplicar cambios preparados"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="DatabaseCheckOutline" Width="16" Height="16" Margin="0,0,4,0"/><TextBlock Text="Aplicar cambios"/></StackPanel></Button>
+                    </StackPanel>
+
+                    <materialDesign:Card Grid.Row="2" Padding="0">
+                        <DataGrid x:Name="ConstraintsGrid" ItemsSource="{Binding ConstraintsView}" RowStyle="{StaticResource EditableRow}"
+                                  SelectedItem="{Binding SelectedConstraint, Mode=TwoWay}" IsReadOnly="True"
+                                  CanUserAddRows="False" CanUserDeleteRows="False"
+                                  MouseDoubleClick="OnConstraintsGridMouseDoubleClick"
+                                  PreviewKeyDown="OnConstraintsGridPreviewKeyDown"
+                                  SelectionChanged="OnConstraintSelectionChanged">
+                            <DataGrid.Resources>
+                                <SolidColorBrush x:Key="PrimaryHueMidBrush" Color="#214283" />
+                            </DataGrid.Resources>
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="Name" Width="Auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <materialDesign:PackIcon
+                                                    Kind="{Binding Type, Converter={StaticResource ConstraintTypeToIconConverter}}"
+                                                    Style="{StaticResource ConstraintTypeIconStyle}"
+                                                    Width="16" Height="16" Margin="0,0,7,0"
+                                                    VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                    <DataGridTemplateColumn.CellEditingTemplate>
+                                        <DataTemplate>
+                                            <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Style="{DynamicResource GridCellEditTextBoxStyle}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellEditingTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn x:Name="ConstraintTypeColumn" Header="Tipo" Width="Auto" MinWidth="132">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center"
+                                                        ToolTip="{Binding DisplayType}">
+                                                <materialDesign:PackIcon
+                                                    Kind="{Binding Type, Converter={StaticResource ConstraintTypeToIconConverter}}"
+                                                    Style="{StaticResource ConstraintTypeIconStyle}"
+                                                    Width="16" Height="16" Margin="0,0,7,0"
+                                                    VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding DisplayType}"
+                                                           VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="Columnas" Width="Auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding ColumnsText}" VerticalAlignment="Center" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                    <DataGridTemplateColumn.CellEditingTemplate>
+                                        <DataTemplate>
+                                            <TextBox Text="{Binding ColumnsText, UpdateSourceTrigger=PropertyChanged}" Style="{DynamicResource GridCellEditTextBoxStyle}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellEditingTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="Tabla relacionada" Width="Auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding ReferencedTable}" VerticalAlignment="Center" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                    <DataGridTemplateColumn.CellEditingTemplate>
+                                        <DataTemplate>
+                                            <TextBox Text="{Binding ReferencedTable, UpdateSourceTrigger=PropertyChanged}" Style="{DynamicResource GridCellEditTextBoxStyle}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellEditingTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="Columnas relacionadas" Width="Auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding ReferencedColumnsText}" VerticalAlignment="Center" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                    <DataGridTemplateColumn.CellEditingTemplate>
+                                        <DataTemplate>
+                                            <TextBox Text="{Binding ReferencedColumnsText, UpdateSourceTrigger=PropertyChanged}" Style="{DynamicResource GridCellEditTextBoxStyle}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellEditingTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="ON UPDATE" Width="Auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding UpdateAction}" VerticalAlignment="Center" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                    <DataGridTemplateColumn.CellEditingTemplate>
+                                        <DataTemplate>
+                                            <TextBox Text="{Binding UpdateAction, UpdateSourceTrigger=PropertyChanged}" Style="{DynamicResource GridCellEditTextBoxStyle}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellEditingTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="ON DELETE" Width="Auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding DeleteAction}" VerticalAlignment="Center" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                    <DataGridTemplateColumn.CellEditingTemplate>
+                                        <DataTemplate>
+                                            <TextBox Text="{Binding DeleteAction, UpdateSourceTrigger=PropertyChanged}" Style="{DynamicResource GridCellEditTextBoxStyle}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellEditingTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="CHECK / Definición" Width="Auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding CheckExpression}" VerticalAlignment="Center" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                    <DataGridTemplateColumn.CellEditingTemplate>
+                                        <DataTemplate>
+                                            <TextBox Text="{Binding CheckExpression, UpdateSourceTrigger=PropertyChanged}" Style="{DynamicResource GridCellEditTextBoxStyle}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellEditingTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridCheckBoxColumn Header="Drop" Binding="{Binding IsMarkedForDeletion, UpdateSourceTrigger=PropertyChanged}" Width="Auto" Visibility="Collapsed" />
+                                <DataGridTemplateColumn Header="" Width="40" Visibility="Collapsed">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Style="{StaticResource RowIconButton}" ToolTip="Remove this row"
+                                                    Command="{Binding DataContext.RemoveConstraintCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    CommandParameter="{Binding}">
+                                                <materialDesign:PackIcon Kind="DeleteOutline" Width="16" Height="16" />
+                                            </Button>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </materialDesign:Card>
+
+                    <GridSplitter Grid.Row="3" Height="5" HorizontalAlignment="Stretch"
+                                  Background="{DynamicResource MaterialDesignDivider}" />
+
+                    <Grid Grid.Row="4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*" MinWidth="300" />
+                            <ColumnDefinition Width="6" />
+                            <ColumnDefinition Width="3*" MinWidth="420" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Inspector contextual: definición, estado, acciones y dependencias. -->
+                        <materialDesign:Card Grid.Column="0" Padding="0">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <StackPanel Margin="12">
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <Border Width="32" Height="32" Padding="7" Background="{DynamicResource MaterialDesignChipBackground}">
+                                            <materialDesign:PackIcon Kind="{Binding SelectedConstraint.Type, Converter={StaticResource ConstraintTypeToIconConverter}}" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Margin="9,0">
+                                            <TextBlock Text="{Binding SelectedConstraint.Name}" FontWeight="SemiBold" FontSize="14" />
+                                            <TextBlock Text="{Binding SelectedConstraint.DisplayType}" Opacity="0.65" />
+                                        </StackPanel>
+                                        <Button Grid.Column="2" Style="{StaticResource RowIconButton}" Command="{Binding OpenRelatedTableCommand}" ToolTip="Abrir tabla relacionada">
+                                            <materialDesign:PackIcon Kind="OpenInNew" Width="17" Height="17" />
+                                        </Button>
+                                    </Grid>
+
+                                    <TextBlock Text="Columnas" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding SelectedConstraint.ColumnsSummary}" TextWrapping="Wrap" Margin="0,2,0,7" />
+                                    <TextBlock Text="Relación" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding SelectedConstraint.RelationSummary}" TextWrapping="Wrap" Margin="0,2,0,7" />
+                                    <TextBlock Text="Acciones" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding SelectedConstraint.ActionSummary}" TextWrapping="Wrap" Margin="0,2,0,9" />
+
+                                    <Border Padding="8" BorderThickness="1" CornerRadius="3" Margin="0,0,0,9">
+                                        <Border.Style><Style TargetType="Border"><Setter Property="BorderBrush" Value="#2E7D32"/><Style.Triggers><DataTrigger Binding="{Binding ConstraintIntegrityHasProblems}" Value="True"><Setter Property="BorderBrush" Value="#D97706"/></DataTrigger></Style.Triggers></Style></Border.Style>
+                                        <StackPanel Orientation="Horizontal">
+                                            <mah:ProgressRing Width="17" Height="17" IsActive="{Binding IsInspectingConstraint}" Margin="0,0,7,0" />
+                                            <TextBlock Text="{Binding ConstraintIntegritySummary}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <TextBlock Text="DDL" FontWeight="SemiBold" Margin="0,0,0,3" />
+                                    <TextBox Text="{Binding SelectedConstraintDdl, Mode=OneWay}" IsReadOnly="True"
+                                             AcceptsReturn="True" TextWrapping="Wrap" MinHeight="55" MaxHeight="100"
+                                             VerticalScrollBarVisibility="Auto" />
+
+                                    <TextBlock Text="Dependencias" FontWeight="SemiBold" Margin="0,9,0,3" />
+                                    <ItemsControl ItemsSource="{Binding SelectedConstraintDependencies}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource MaterialDesignDivider}" Padding="0,5">
+                                                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                        <materialDesign:PackIcon Kind="LinkVariant" Width="13" Height="13" Margin="0,2,6,0" />
+                                                        <StackPanel Grid.Column="1"><TextBlock Text="{Binding Name}" FontWeight="SemiBold"/><TextBlock Text="{Binding Detail}" Opacity="0.68" TextWrapping="Wrap"/></StackPanel>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+
+                                    <ItemsControl ItemsSource="{Binding ConstraintIssues}" Margin="0,8,0,0">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border BorderThickness="1" BorderBrush="#D97706" Padding="7" Margin="0,0,0,4">
+                                                    <StackPanel><TextBlock Text="{Binding Title}" FontWeight="SemiBold"/><TextBlock Text="{Binding Detail}" TextWrapping="Wrap"/></StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </materialDesign:Card>
+
+                        <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="{DynamicResource MaterialDesignDivider}" />
+
+                        <!-- Diagrama interactivo de FK entrantes y salientes. -->
+                        <materialDesign:Card Grid.Column="2" Padding="10">
+                            <Grid>
+                                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,7">
+                                    <materialDesign:PackIcon Kind="GraphOutline" Width="17" Height="17" Margin="0,0,6,0" />
+                                    <TextBlock Text="Mapa de relaciones" FontWeight="SemiBold" />
+                                    <TextBlock Text="  ·  pulse una tabla o relación para navegar" Opacity="0.62" />
+                                </StackPanel>
+                                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                                    <ItemsControl ItemsSource="{Binding ConstraintRelationships}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,0,0,6">
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="180"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                    <Button Grid.Column="0" Padding="8,5" HorizontalContentAlignment="Left"
+                                                            Command="{Binding DataContext.OpenRelatedTableCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding SourceTable}">
+                                                        <StackPanel><TextBlock Text="{Binding SourceTable}" FontWeight="SemiBold"/><TextBlock Text="{Binding SourceColumns}" Opacity="0.65"/></StackPanel>
+                                                    </Button>
+                                                    <materialDesign:PackIcon Grid.Column="1" Kind="ArrowRight" Width="19" Height="19" Margin="6,0" VerticalAlignment="Center" Foreground="#168C84" />
+                                                    <Button Grid.Column="2" Padding="8,5"
+                                                            Command="{Binding DataContext.SelectRelationshipConstraintCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}">
+                                                        <StackPanel><TextBlock Text="{Binding ConstraintName}" FontWeight="SemiBold" TextAlignment="Center"/><TextBlock Text="{Binding Actions}" Opacity="0.65" TextWrapping="Wrap" TextAlignment="Center"/></StackPanel>
+                                                    </Button>
+                                                    <materialDesign:PackIcon Grid.Column="3" Kind="ArrowRight" Width="19" Height="19" Margin="6,0" VerticalAlignment="Center" Foreground="#168C84" />
+                                                    <Button Grid.Column="4" Padding="8,5" HorizontalContentAlignment="Left"
+                                                            Command="{Binding DataContext.OpenRelatedTableCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding TargetTable}">
+                                                        <StackPanel><TextBlock Text="{Binding TargetTable}" FontWeight="SemiBold"/><TextBlock Text="{Binding TargetColumns}" Opacity="0.65"/></StackPanel>
+                                                    </Button>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </Grid>
+                        </materialDesign:Card>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <!-- 4. Indexes -->
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="DatabaseSearch" Width="16" Height="16" Margin="0,0,6,0" />
+                        <TextBlock Text="Índices" />
+                    </StackPanel>
+                </TabItem.Header>
+                <Grid Margin="12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <Button Style="{StaticResource ActionButton}" Command="{Binding OpenIndexDefinitionCommand}"
+                                ToolTip="Abrir el DDL exacto del índice en el editor SQL">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="ScriptTextOutline" Width="16" Height="16" Margin="0,0,4,0" />
+                                <TextBlock Text="Abrir DDL" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource ActionButton}" Command="{Binding CopyIndexDefinitionCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="ContentCopy" Width="16" Height="16" Margin="0,0,4,0" />
+                                <TextBlock Text="Copiar DDL" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource ActionButton}" Command="{Binding GenerateDropIndexCommand}"
+                                ToolTip="Generar DROP INDEX para revisión">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="DeleteOutline" Width="16" Height="16" Margin="0,0,4,0" />
+                                <TextBlock Text="Generar DROP" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <DataGrid Grid.Row="1" ItemsSource="{Binding Indexes}" SelectedItem="{Binding SelectedIndex}"
+                              IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Nombre" Binding="{Binding Name}" Width="Auto" />
+                            <DataGridTextColumn Header="Método" Binding="{Binding AccessMethod}" Width="Auto" />
+                            <DataGridCheckBoxColumn Header="Único" Binding="{Binding IsUnique}" Width="Auto" />
+                            <DataGridCheckBoxColumn Header="Primario" Binding="{Binding IsPrimary}" Width="Auto" />
+                            <DataGridCheckBoxColumn Header="Válido" Binding="{Binding IsValid}" Width="Auto" />
+                            <DataGridTextColumn Header="Columnas" Binding="{Binding ColumnList}" Width="Auto" />
+                            <DataGridTextColumn Header="Predicado" Binding="{Binding Predicate}" Width="220" />
+                            <DataGridTextColumn Header="Tablespace" Binding="{Binding Tablespace}" Width="Auto" />
+                            <DataGridTextColumn Header="Tamaño (bytes)" Binding="{Binding SizeBytes}" Width="Auto" />
+                            <DataGridTextColumn Header="Definición" Binding="{Binding Definition}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <!-- 5. Data (editor de registros: funcionalidad "Abrir datos" integrada) -->
+            <TabItem Content="{Binding}">
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="TableEdit" Width="16" Height="16" Margin="0,0,6,0" />
+                        <TextBlock Text="Data" />
+                    </StackPanel>
+                </TabItem.Header>
+                <!--
+                    DataTemplate difiere la construcción de DataEditorView hasta seleccionar
+                    esta pestaña. Una vista inline se construía al analizar todo el XAML y su
+                    binding Data iniciaba consultas aun al abrir Columns/Properties.
+                -->
+                <TabItem.ContentTemplate>
+                    <DataTemplate>
+                        <views:DataEditorView DataContext="{Binding Data}" />
+                    </DataTemplate>
+                </TabItem.ContentTemplate>
+            </TabItem>
+
+            <!-- 6. Triggers -->
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="LightningBolt" Width="16" Height="16" Margin="0,0,6,0" />
+                        <TextBlock Text="Triggers" />
+                    </StackPanel>
+                </TabItem.Header>
+                <!-- Comparte el DataContext (TableEditorViewModel): lista Triggers + SelectedTrigger. -->
+                <views:TableTriggersView />
+            </TabItem>
+
+            <!-- 7. Permissions -->
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="ShieldAccount" Width="16" Height="16" Margin="0,0,6,0" />
+                        <TextBlock Text="Permissions" />
+                    </StackPanel>
+                </TabItem.Header>
+                <views:TablePermissionsView />
+            </TabItem>
+
+            <!-- 8. Dependencies -->
+            <TabItem Content="{Binding}">
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="LinkVariant" Width="16" Height="16" Margin="0,0,6,0" />
+                        <TextBlock Text="Dependencies" />
+                    </StackPanel>
+                </TabItem.Header>
+                <!-- Mantiene aislada la vista jerárquica hasta que el usuario la solicita. -->
+                <TabItem.ContentTemplate>
+                    <DataTemplate>
+                        <views:TableDependenciesView />
+                    </DataTemplate>
+                </TabItem.ContentTemplate>
+            </TabItem>
+
+            <!-- 9. DDL -->
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="ScriptTextOutline" Width="16" Height="16" Margin="0,0,6,0" />
+                        <TextBlock Text="DDL" />
+                    </StackPanel>
+                </TabItem.Header>
+                <Grid Margin="12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+                        <Button Style="{StaticResource ActionButton}" Command="{Binding CopyScriptCommand}" ToolTip="Copy to clipboard">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="ContentCopy" Width="16" Height="16" Margin="0,0,4,0" />
+                                <TextBlock Text="Copy" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource ActionButton}" Command="{Binding SaveScriptCommand}" ToolTip="Save as .sql file">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="ContentSaveOutline" Width="16" Height="16" Margin="0,0,4,0" />
+                                <TextBlock Text="Save" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource ActionButton}" Command="{Binding ExecuteScriptCommand}" ToolTip="Open in a new query tab and run it">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="Play" Width="16" Height="16" Margin="0,0,4,0" Foreground="LimeGreen" />
+                                <TextBlock Text="Execute" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+
+                    <materialDesign:Card Grid.Row="1" Padding="0">
+                        <avalonEdit:TextEditor Padding="8"
+                                               ShowLineNumbers="True"
+                                               IsReadOnly="True"
+                                               behaviors:AvalonEditTheme.Apply="True"
+                                               behaviors:AvalonEditBehavior.BindableText="{Binding ScriptText}" />
+                    </materialDesign:Card>
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <!-- Misma notificación descartable de la pestaña Data. Ocupa una fila propia para
+             no cubrir la grilla, el inspector ni el mapa de relaciones. -->
+        <Border x:Name="TableStatusCard" Grid.Row="2" Margin="12,5,12,8" Padding="0"
+                Background="{DynamicResource MaterialDesignCardBackground}"
+                BorderThickness="1" BorderBrush="{DynamicResource MaterialDesignDivider}"
+                CornerRadius="4"
+                Visibility="{Binding StatusMessage, Converter={StaticResource StringToVisibilityConverter}}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="4" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" CornerRadius="4,0,0,4">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="{DynamicResource PrimaryHueMidBrush}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsStatusError}" Value="True">
+                                    <Setter Property="Background" Value="#C53030" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsStatusWarning}" Value="True">
+                                    <Setter Property="Background" Value="#D97706" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsStatusSuccess}" Value="True">
+                                    <Setter Property="Background" Value="#2E7D32" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                </Border>
+
+                <materialDesign:PackIcon Grid.Column="1" Width="18" Height="18"
+                                         Margin="11,10,9,10" VerticalAlignment="Top">
+                    <materialDesign:PackIcon.Style>
+                        <Style TargetType="materialDesign:PackIcon">
+                            <Setter Property="Kind" Value="InformationOutline" />
+                            <Setter Property="Foreground" Value="{DynamicResource PrimaryHueMidBrush}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsStatusError}" Value="True">
+                                    <Setter Property="Kind" Value="AlertCircleOutline" />
+                                    <Setter Property="Foreground" Value="#C53030" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsStatusWarning}" Value="True">
+                                    <Setter Property="Kind" Value="AlertOutline" />
+                                    <Setter Property="Foreground" Value="#D97706" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsStatusSuccess}" Value="True">
+                                    <Setter Property="Kind" Value="CheckCircleOutline" />
+                                    <Setter Property="Foreground" Value="#2E7D32" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </materialDesign:PackIcon.Style>
+                </materialDesign:PackIcon>
+
+                <ScrollViewer Grid.Column="2" MaxHeight="90" Margin="0,8,8,8"
+                              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap"
+                               Foreground="{DynamicResource MaterialDesignBody}"
+                               VerticalAlignment="Center" LineHeight="18" />
+                </ScrollViewer>
+
+                <Button x:Name="CloseTableStatusButton" Grid.Column="3"
+                        Width="14" Height="14" Margin="3,3,4,0" Padding="0"
+                        VerticalAlignment="Top" HorizontalAlignment="Right"
+                        VerticalContentAlignment="Center" HorizontalContentAlignment="Center"
+                        Command="{Binding DismissStatusCommand}"
+                        ToolTip="Cerrar mensaje" AutomationProperties.Name="Cerrar mensaje" Cursor="Hand"
+                        Background="Transparent" BorderThickness="0"
+                        Foreground="{DynamicResource MaterialDesignBodyLight}">
+                    <Viewbox x:Name="CloseTableStatusGlyph" Width="13" Height="13" Stretch="Uniform"
+                             HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Canvas Width="14" Height="14">
+                            <Path Data="M 2,2 L 12,12 M 12,2 L 2,12"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                        </Canvas>
+                    </Viewbox>
+                </Button>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>
